@@ -1,0 +1,2 @@
+import Image from "next/image";
+export function BisniesgoLivingLogo({width=300,priority=false,className}:{width?:number;priority?:boolean;className?:string}){return <Image src="/brand/logo-horizontal.webp" alt="BISNIESGO Living" width={width} height={Math.round(width*0.34)} priority={priority} className={className} style={{width,height:"auto"}}/>;}

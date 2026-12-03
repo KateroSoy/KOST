@@ -172,7 +172,7 @@ export function SettingsView({
   };
 
   const handleCopyLink = (propId: string) => {
-    const url = `${window.location.origin}${window.location.pathname}?property=${propId}`;
+    const url = `${window.location.origin}/p/${encodeURIComponent(propId)}`;
     navigator.clipboard.writeText(url);
     setCopiedPropId(propId);
     triggerSuccessBubble('✓ Link Landing Page publik berhasil disalin!');

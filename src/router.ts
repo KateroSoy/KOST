@@ -144,26 +144,25 @@ export function parseCurrentRoute(): RouteState {
 export function buildRouteUrl(route: Partial<RouteState>): string {
   const authMode = route.authMode || 'landing';
 
-  if (authMode === 'landing') {
-    return '#/';
-  }
-
-  if (authMode === 'login') {
-    return '#/login';
-  }
-
-  if (authMode === 'register') {
-    return '#/register';
-  }
-
-  if (authMode === 'onboarding') {
-    return '#/onboarding';
-  }
-
+  // Public property websites live at a real path (/p/:slugOrId) so each one is its own
+  // indexable URL. App screens stay behind the hash, anchored at "/" so they never inherit
+  // a property path.
   if (authMode === 'property-website') {
     const propId = route.propertyId || 'prop-1';
     const fromParam = route.from ? `?from=${encodeURIComponent(route.from)}` : '';
-    return `#/p/${propId}${fromParam}`;
+    return `/p/${encodeURIComponent(propId)}${fromParam}`;
+  }
+
+  if (authMode === 'login') {
+    return '/#/login';
+  }
+
+  if (authMode === 'register') {
+    return '/#/register';
+  }
+
+  if (authMode === 'onboarding') {
+    return '/#/onboarding';
   }
 
   if (authMode === 'dashboard') {
@@ -171,10 +170,10 @@ export function buildRouteUrl(route: Partial<RouteState>): string {
     const q = route.queryParams && Object.keys(route.queryParams).length > 0
       ? `?${new URLSearchParams(route.queryParams).toString()}`
       : '';
-    return `#/app/${tab}${q}`;
+    return `/#/app/${tab}${q}`;
   }
 
-  return '#/';
+  return '/';
 }
 
 /**

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { CalendarBlank, Plus, UserPlus, Coins, House, CaretDown, Buildings, Globe, Bell, CheckCircle, WarningCircle, X, ArrowUpRight } from '@phosphor-icons/react';
+import { BrandLogo } from './BrandLogo';
+import { CalendarBlank, Plus, UserPlus, Coins, House, CaretDown, Buildings, Globe, Bell, CheckCircle, WarningCircle, X, ArrowUpRight, Question } from '@phosphor-icons/react';
 import { KostSettings, Property } from '../types';
 
 interface HeaderProps {
@@ -14,6 +15,7 @@ interface HeaderProps {
   onSelectPropertyId?: (id: string) => void;
   onAddPropertyClick?: () => void;
   onViewGuestPortal?: () => void;
+  onStartTour?: () => void;
   toggleMobileMenu?: () => void;
   unreadCount?: number;
 }
@@ -30,6 +32,7 @@ export function Header({
   onSelectPropertyId,
   onAddPropertyClick,
   onViewGuestPortal,
+  onStartTour,
   unreadCount = 3
 }: HeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -102,6 +105,7 @@ export function Header({
         
         {/* Mobile Profile Avatar & Greeting (Matches Screen 1 of Reference!) */}
         <div className="flex items-center gap-2.5 min-w-0">
+          <BrandLogo variant="mark" className="h-9 shrink-0 lg:hidden" />
           <div className="h-10 w-10 rounded-full bg-white border border-[rgba(23,59,48,0.15)] shadow-xs flex items-center justify-center text-sm font-bold text-[#173B30] overflow-hidden shrink-0">
             <span className="font-editorial text-base">
               {settings.ownerName ? settings.ownerName.slice(0, 1) : 'J'}
@@ -115,6 +119,7 @@ export function Header({
             
             {/* Mobile Property Switcher (Subtitle Style) */}
             <button
+              data-tour="property-switcher"
               onClick={() => setPropertyDropdownOpen(!propertyDropdownOpen)}
               className="sm:hidden flex items-center gap-1 text-[11px] font-medium text-[#6E746F] hover:text-[#173B30] transition-colors text-left mt-0.5 cursor-pointer max-w-[130px]"
             >
@@ -139,6 +144,7 @@ export function Header({
         {/* Multi-Property Switcher Pill (Desktop Only) */}
         <div className="hidden sm:block">
           <button
+            data-tour="property-switcher"
             onClick={() => setPropertyDropdownOpen(!propertyDropdownOpen)}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[rgba(23,59,48,0.12)] bg-white/80 hover:bg-white text-[11px] font-bold text-[#173B30] transition-all cursor-pointer shadow-xs shrink-0"
           >
@@ -207,6 +213,7 @@ export function Header({
         {/* Desktop Quick Link to Public Website */}
         {onViewGuestPortal && (
           <button
+            data-tour="view-website"
             onClick={onViewGuestPortal}
             className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[rgba(23,59,48,0.15)] bg-white hover:bg-[#F5F1E8] text-[#173B30] text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
@@ -216,6 +223,19 @@ export function Header({
         )}
 
 
+
+        {/* Replay the product tour */}
+        {onStartTour && (
+          <button
+            data-tour="tour-help"
+            onClick={onStartTour}
+            className="h-9 w-9 rounded-full bg-white border border-[rgba(23,59,48,0.12)] text-[#173B30] hover:bg-zinc-50 flex items-center justify-center transition-all shadow-xs cursor-pointer active:scale-95"
+            title="Tur aplikasi"
+            aria-label="Mulai tur aplikasi"
+          >
+            <Question weight="duotone" className="h-4 w-4" />
+          </button>
+        )}
 
         {/* Circular (Bell) Notifications Button (Matches Reference Image!) */}
         <div className="relative" ref={notificationsRef}>

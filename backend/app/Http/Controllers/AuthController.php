@@ -56,6 +56,7 @@ class AuthController extends Controller
             'plan'          => $user->plan ?? 'pro',
             'effectivePlan' => $user->effectivePlan(),
             'expiresAt'     => optional($user->expires_at)->toIso8601String(),
+            'tourCompletedAt' => optional($user->tour_completed_at)->toIso8601String(),
         ];
     }
 
@@ -165,6 +166,21 @@ class AuthController extends Controller
         return response()->json(array_merge($this->serializeUser($user), [
             'email' => $user->email,
         ]));
+    }
+
+    /**
+     * Mark the first-login product tour as finished (or skipped) so it is not shown again
+     * on any device.
+     */
+    public function completeTour(Request $request)
+    {
+        $user = $request->user();
+        if (! $user->tour_completed_at) {
+            $user->tour_completed_at = now();
+            $user->save();
+        }
+
+        return response()->json(['tourCompletedAt' => $user->tour_completed_at->toIso8601String()]);
     }
 
     /**

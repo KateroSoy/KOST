@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
+    // Only the curated web assets in static/ ship with the build. public/logo holds the
+    // full brand kit (masters, QA, ~16 MB) and must not be copied into dist.
+    publicDir: 'static',
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

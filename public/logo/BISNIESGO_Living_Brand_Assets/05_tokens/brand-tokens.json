@@ -1,0 +1,28 @@
+{
+  "brand": "BISNIESGO Living",
+  "positioning": "Comfortable, elegant, modern living with the BISNIESGO growth DNA.",
+  "colors": {
+    "forest_teal": "#0F4D46",
+    "olive": "#6B7F56",
+    "sage": "#A7B899",
+    "warm_sand": "#DCC9A6",
+    "ivory": "#FAF8F1"
+  },
+  "usage": {
+    "primary_stacked": "Brand launches, brochures, signage, centered hero areas.",
+    "horizontal": "Website navigation, property dashboards, email signatures.",
+    "wordmark": "Formal editorial use where the icon is unnecessary.",
+    "monogram": "Compact brand mark, amenities, property tags, merchandise.",
+    "app_icon": "Mobile app, social avatars, launcher icon.",
+    "badge": "Hospitality seal, property certification, premium collateral.",
+    "monochrome": "Single-color print, stamps, invoices, operational documents.",
+    "reversed": "Dark backgrounds, photography overlays, night-mode interfaces.",
+    "small_mark": "Favicon, tiny UI surfaces, map markers.",
+    "watermark": "Contracts, proposals, property documents, subtle backgrounds."
+  },
+  "notes": [
+    "These assets were extracted from the approved brand identity board and are raster PNGs.",
+    "Transparent PNG versions are provided where practical.",
+    "For final production signage, print, or very large-format use, redraw the approved mark as true vector artwork (SVG/PDF/EPS) rather than auto-tracing the raster source."
+  ]
+}

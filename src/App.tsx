@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Room, Tenant, Bill, Expense, Complaint, KostSettings, Property,
   ComplaintStatus, RoomStatus, TenantStatus, HousekeepingStatus, UserRole,
@@ -16,9 +16,12 @@ import {
   INITIAL_BOOKINGS,
   INITIAL_OPERATION_TASKS,
   INITIAL_WEBSITE_CONFIGS,
-  INITIAL_STAFF
+  INITIAL_STAFF,
+  BLANK_SETTINGS
 } from './data';
-import { fetchAllData, syncToBackend, getToken, clearToken, authLogout, authMe, setPlanLockedHandler, fetchPublicPropertyData, submitPublicBooking, PublicPropertyData } from './api';
+import { fetchAllData, syncToBackend, getToken, clearToken, authLogout, authMe, setPlanLockedHandler, fetchPublicPropertyData, submitPublicBooking, PublicPropertyData, completeOnboardingTour } from './api';
+import { OnboardingTour } from './components/OnboardingTour';
+import { buildTourSteps } from './tourSteps';
 import { generateId } from './utils';
 
 // Import All Views
@@ -44,6 +47,7 @@ import { SuperAdminView } from './components/SuperAdminView';
 import { WhatsAppReminderModal } from './components/WhatsAppReminderModal';
 import { UpgradePromptModal } from './components/UpgradePromptModal';
 import { TrialBanner } from './components/TrialBanner';
+import { BrandLogo } from './components/BrandLogo';
 import {
   parseCurrentRoute, 
   navigateTo, 
@@ -55,21 +59,25 @@ import {
 const PRO_TAB_IDS: DashboardTab[] = ['bookings', 'website', 'operations', 'team', 'reports'];
 
 // Website config for a property that has none saved yet. Demo configs are only reused for the
-// demo property ids themselves; real properties get their own subdomain and copy, because
-// subdomain/customDomain are globally unique on the backend.
+// demo property ids in the unauthenticated demo; real accounts get their own subdomain and copy
+// (subdomain/customDomain are globally unique on the backend) and never inherit demo content.
 const websiteConfigFor = (prop: Property | undefined, subdomain?: string): WebsiteConfig => {
   if (!prop) return INITIAL_WEBSITE_CONFIGS['prop-1'];
-  if (INITIAL_WEBSITE_CONFIGS[prop.id]) return INITIAL_WEBSITE_CONFIGS[prop.id];
+  if (!getToken() && INITIAL_WEBSITE_CONFIGS[prop.id]) return INITIAL_WEBSITE_CONFIGS[prop.id];
   const demo = INITIAL_WEBSITE_CONFIGS['prop-1'];
   return {
     ...demo,
     propertyId: prop.id,
+    templateId: prop.activeTemplate || 'align',
     subdomain: subdomain || prop.slug || prop.name.toLowerCase().replace(/[^a-z0-9]/g, '') || prop.id,
     customDomain: undefined,
     headline: `Selamat datang di ${prop.name}.`,
     subheadline: 'Kamar nyaman, fasilitas lengkap, dan pengelolaan yang responsif.',
     aboutText: `${prop.name} siap menjadi tempat tinggal yang nyaman untuk Anda.`,
-    whatsappDirect: prop.whatsapp || demo.whatsappDirect,
+    whatsappDirect: prop.whatsapp || '-',
+    heroImage: null,
+    gallery: [],
+    customSections: [],
   };
 };
 
@@ -112,6 +120,11 @@ export default function App() {
   });
 
   const [upgradePromptOpen, setUpgradePromptOpen] = useState(false);
+
+  // First-login product tour. `meLoaded` gates the auto-open on a fresh /auth/me, so a stale
+  // cached user can't decide whether the tour was already completed.
+  const [tourOpen, setTourOpen] = useState(false);
+  const [meLoaded, setMeLoaded] = useState(false);
 
   const isProLockActive = authUser ? authUser.role !== 'super_admin' && authUser.effectivePlan !== 'pro' : false;
   const lockedTabIds: DashboardTab[] = isProLockActive ? PRO_TAB_IDS : [];
@@ -312,6 +325,11 @@ export default function App() {
           qrisMerchantId: s.qrisMerchantId ?? undefined,
         }]);
       }
+      if (getToken()) {
+        // A selection left over from the demo or a previous account would hide every row.
+        const ids = (data.properties || []).map((p: Property) => p.id);
+        setSelectedPropertyId(prev => (prev === 'all' || ids.includes(prev) ? prev : (ids.length === 1 ? ids[0] : 'all')));
+      }
       if (data.bookings) setBookings(data.bookings);
       if (data.operations) setOperationTasks(data.operations);
       if (data.staffList) setStaffList(data.staffList);
@@ -343,15 +361,50 @@ export default function App() {
 
   useEffect(() => {
     if (authMode !== 'property-website' || isOwnPreview) return;
+    // Already loaded: a /p/{slug} URL resolves to its property id below, which re-runs this.
+    if (publicPropertyData?.property?.id === previewPropertyId) return;
     let cancelled = false;
     setPublicPropertyData(null);
     setPublicPropertyLoading(true);
     fetchPublicPropertyData(previewPropertyId)
-      .then(data => { if (!cancelled) setPublicPropertyData(data); })
-      .catch(() => { if (!cancelled) setPublicPropertyData(null); })
-      .finally(() => { if (!cancelled) setPublicPropertyLoading(false); });
+      .then(data => {
+        if (cancelled) return;
+        setPublicPropertyData(data);
+        setPublicPropertyLoading(false);
+        if (data && data.property.id !== previewPropertyId) setPreviewPropertyId(data.property.id);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPublicPropertyData(null);
+        setPublicPropertyLoading(false);
+      });
     return () => { cancelled = true; };
   }, [authMode, previewPropertyId, isOwnPreview]);
+
+  // Keep the address bar on the property's canonical /p/{slug} URL (old #/p/{id} links and
+  // id-based navigations land here too) and give the tab the property's own title.
+  const viewedPublicSlug = publicPropertyData?.property?.id === previewPropertyId
+    ? publicPropertyData.slug
+    : (isOwnPreview && websiteConfigs[previewPropertyId]?.isPublished ? websiteConfigs[previewPropertyId]?.subdomain : undefined);
+  const viewedPropertyName = authMode === 'property-website'
+    ? (publicPropertyData?.property?.id === previewPropertyId
+        ? publicPropertyData.property.name
+        : properties.find(p => p.id === previewPropertyId)?.name)
+    : undefined;
+  useEffect(() => {
+    if (authMode !== 'property-website' || !viewedPublicSlug) return;
+    const { from } = parseCurrentRoute();
+    const target = `/p/${encodeURIComponent(viewedPublicSlug)}${from && from !== 'landing' ? `?from=${encodeURIComponent(from)}` : ''}`;
+    if (window.location.pathname + window.location.search !== target || window.location.hash) {
+      window.history.replaceState(window.history.state, '', target);
+    }
+  }, [authMode, viewedPublicSlug]);
+  useEffect(() => {
+    if (!viewedPropertyName) return;
+    const previous = document.title;
+    document.title = `${viewedPropertyName} | BISNIESGO Living`;
+    return () => { document.title = previous; };
+  }, [viewedPropertyName]);
 
   // Refresh the authenticated user (plan/trial fields) whenever we enter the dashboard
   useEffect(() => {
@@ -367,9 +420,37 @@ export default function App() {
         plan: data.plan,
         effectivePlan: data.effectivePlan || data.plan,
         expiresAt: data.expiresAt ?? null,
+        tourCompletedAt: data.tourCompletedAt ?? null,
       });
+      setMeLoaded(true);
     }).catch(() => {});
   }, [authMode]);
+
+  const tourKey = getToken() ? (authUser ? `kostos_tour_done_${authUser.id}` : null) : 'kostos_tour_done_demo';
+  useEffect(() => {
+    if (tourOpen || authMode !== 'dashboard' || dataLoading || dataLoadError || userRole === 'super_admin' || !tourKey) return;
+    if (localStorage.getItem(tourKey)) return;
+    if (getToken() ? !(meLoaded && authUser && authUser.role !== 'super_admin' && !authUser.tourCompletedAt) : !isDemoMode) return;
+    const timer = window.setTimeout(() => setTourOpen(true), 700); // let the dashboard settle first
+    return () => window.clearTimeout(timer);
+  }, [authMode, dataLoading, dataLoadError, userRole, tourKey, meLoaded, authUser, isDemoMode, tourOpen]);
+
+  const tourSteps = useMemo(() => (tourOpen ? buildTourSteps({
+    ownerName: kostSettings.ownerName || authUser?.name,
+    compact: window.innerWidth < 1024,
+    hasRooms: rooms.length > 0,
+  }) : []), [tourOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- fixed for the tour's lifetime
+
+  const handleTourClose = (finished: boolean) => {
+    setTourOpen(false);
+    if (tourKey) localStorage.setItem(tourKey, new Date().toISOString());
+    if (getToken() && authUser && !authUser.tourCompletedAt) {
+      completeOnboardingTour()
+        .then(at => setAuthUser(prev => (prev ? { ...prev, tourCompletedAt: at } : prev)))
+        .catch(() => {}); // the per-device flag above still prevents a repeat here
+    }
+    if (finished && rooms.length === 0) navigateTo({ authMode: 'dashboard', tab: 'rooms' });
+  };
 
   // Correct a deep-link (or stale) landing on a now-locked tab once plan status is known
   useEffect(() => {
@@ -581,15 +662,16 @@ export default function App() {
     syncToBackend(`complaints/${id}`, 'DELETE');
   };
 
+  // New accounts start empty: one property, its website, and no rooms or demo records.
+  // Rooms are added by the owner from the Kamar tab.
   const handleFirstTimeOnboard = async (
     kostConfig: Partial<KostSettings>,
-    roomCount: number,
     basePrice: number,
     templateId?: string,
     subdomain?: string,
     propertyMeta?: { city: string; type: PropertyType }
   ) => {
-    const newSettings = { ...kostSettings, ...kostConfig };
+    const newSettings = { ...BLANK_SETTINGS, ...kostConfig };
     const propId = localStorage.getItem('kostos_onboarding_property_id') || generateId('prop');
     localStorage.setItem('kostos_onboarding_property_id', propId);
     const property: Property = {
@@ -602,56 +684,28 @@ export default function App() {
       description: '',
       whatsapp: newSettings.whatsapp,
       ownerName: newSettings.ownerName,
-      startPriceMonth: basePrice,
+      facilities: [],
+      ...(basePrice > 0 ? { startPriceMonth: basePrice } : {}),
+      activeTemplate: (templateId as Property['activeTemplate']) || 'align',
     };
     if (!await syncToBackend('settings', 'PUT', newSettings) ||
         !await syncToBackend('properties', 'POST', property)) {
       throw new Error('Pengaturan properti gagal disimpan. Coba lagi.');
     }
-    const generatedRooms: Room[] = [];
-    for (let i = 1; i <= roomCount; i++) {
-      generatedRooms.push({
-        id: `room-${propId}-${i}`,
-        propertyId: propId,
-        number: i < 10 ? '0' + i : String(i), // views already prefix "Kamar "
-        status: 'Kosong',
-        housekeepingStatus: 'Bersih',
-        type: i % 3 === 0 ? 'Studio Plus' : 'Studio',
-        price: basePrice,
-        pricePerMonth: basePrice,
-        pricePerDay: Math.round(basePrice / 25),
-        floor: i <= 10 ? 1 : 2,
-        size: '4x4 m',
-        facilities: ['AC', 'WiFi', 'Private Bathroom', 'Queen Bed'],
-        images: ['https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&auto=format&fit=crop&q=80']
-      });
+    const baseConfig = websiteConfigFor(property, subdomain);
+    const newConfig: WebsiteConfig = {
+      ...baseConfig,
+      templateId: (templateId || baseConfig.templateId) as WebsiteConfig['templateId'],
+      subdomain: subdomain || baseConfig.subdomain,
+    };
+    if (!await syncToBackend('website-configs', 'POST', newConfig)) {
+      throw new Error('Tampilan website gagal disimpan. Coba lagi.');
     }
-    // Small batches: shared hosting caps concurrent PHP/MySQL connections, and up to 40
-    // parallel POSTs trip "[2002] Operation not permitted".
-    for (let i = 0; i < generatedRooms.length; i += 4) {
-      const batch = generatedRooms.slice(i, i + 4);
-      const saved = await Promise.all(batch.map(room => syncToBackend('rooms', 'POST', room)));
-      if (saved.some(ok => !ok)) throw new Error('Sebagian kamar gagal disimpan. Coba lagi.');
-    }
-
-    // Update website config if template and subdomain are provided
-    if (templateId || subdomain) {
-      const existingConfig = websiteConfigs[propId] || websiteConfigFor(property, subdomain);
-      const newConfig = {
-        ...existingConfig,
-        propertyId: propId,
-        templateId: (templateId || existingConfig.templateId) as any,
-        subdomain: subdomain || existingConfig.subdomain,
-      };
-      if (!await syncToBackend('website-configs', 'POST', newConfig)) {
-        throw new Error('Tampilan website gagal disimpan. Coba lagi.');
-      }
-      setWebsiteConfigs(prev => ({ ...prev, [propId]: newConfig }));
-    }
+    setWebsiteConfigs({ [propId]: newConfig });
     setKostSettings(newSettings);
     setProperties([property]);
     setSelectedPropertyId(propId);
-    setRooms(generatedRooms);
+    setRooms([]);
     setTenants([]);
     setBills([]);
     setExpenses([]);
@@ -673,6 +727,8 @@ export default function App() {
     setUserRole('owner');
     setDataLoading(false);
     setDataLoadError('');
+    setTourOpen(false);
+    setMeLoaded(false);
     setProperties(INITIAL_PROPERTIES);
     setRooms(INITIAL_ROOMS);
     setTenants(INITIAL_TENANTS);
@@ -963,9 +1019,10 @@ export default function App() {
             property={currentProp}
             rooms={filteredRooms}
             websiteConfig={currentConfig}
-            onUpdateConfig={(newConfig) => {
-              setWebsiteConfigs({ ...websiteConfigs, [propScope]: newConfig });
-              syncToBackend('website-configs', 'POST', newConfig);
+            onUpdateConfig={async (newConfig) => {
+              const saved = await syncToBackend('website-configs', 'POST', newConfig);
+              if (saved) setWebsiteConfigs(prev => ({ ...prev, [propScope]: newConfig }));
+              return saved;
             }}
             onPreviewLive={(propId) => {
               setPreviewPropertyId(propId);
@@ -1156,6 +1213,8 @@ export default function App() {
           if (mode === 'dashboard') {
             localStorage.setItem('kostos_logged_in', 'true');
             setDataLoading(Boolean(getToken()));
+            // Signing in or registering ends the interactive demo.
+            if (getToken()) setIsDemoMode(false);
             navigateTo({ authMode: 'dashboard', tab: 'dashboard' });
           } else {
             navigateTo({ authMode: mode });
@@ -1167,7 +1226,14 @@ export default function App() {
   }
 
   if (authMode === 'dashboard' && getToken() && dataLoading) {
-    return <div className="min-h-screen grid place-items-center text-[#173B30]">Memuat data akun...</div>;
+    return (
+      <div className="min-h-screen grid place-items-center text-[#173B30]">
+        <div className="flex flex-col items-center gap-4">
+          <BrandLogo className="h-14 animate-pulse" />
+          <p className="text-sm">Memuat data akun...</p>
+        </div>
+      </div>
+    );
   }
 
   if (authMode === 'dashboard' && getToken() && dataLoadError) {
@@ -1252,6 +1318,7 @@ export default function App() {
               setReturnSource('dashboard');
               navigateTo({ authMode: 'property-website', propertyId: propId, from: 'dashboard' });
             }}
+            onStartTour={userRole === 'super_admin' ? undefined : () => setTourOpen(true)}
           />
 
           {/* Core Tab Canvas */}
@@ -1271,6 +1338,15 @@ export default function App() {
           kostSettings={kostSettings} 
           tenants={tenants}
           onClose={() => setBillForReminder(null)}
+        />
+      )}
+
+      {/* FIRST-LOGIN PRODUCT TOUR */}
+      {tourOpen && (
+        <OnboardingTour
+          steps={tourSteps}
+          finishLabel={rooms.length === 0 ? 'Tambah Kamar Pertama' : 'Selesai'}
+          onClose={handleTourClose}
         />
       )}
 

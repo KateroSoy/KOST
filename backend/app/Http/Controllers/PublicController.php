@@ -24,7 +24,7 @@ class PublicController extends Controller
         $duration = $request->query('duration');
         if (! in_array($duration, ['Bulanan', 'Harian'], true)) $duration = null;
 
-        $published = WebsiteConfig::where('is_published', true)->get(['user_id', 'property_id']);
+        $published = WebsiteConfig::where('is_published', true)->get(['user_id', 'property_id', 'hero_image', 'subdomain']);
         if ($published->isEmpty()) return response()->json([]);
 
         $properties = Property::whereIn('id', $published->pluck('property_id'))
@@ -41,7 +41,9 @@ class PublicController extends Controller
             ->groupBy('user_id')->pluck('n', 'user_id');
         $rooms = Room::whereIn('user_id', $ownerIds)->where('status', 'Kosong')->get();
 
-        $rows = $properties->map(function ($p) use ($rooms, $propertyCounts) {
+        $heroImages = $published->filter(fn ($c) => $c->hero_image)->mapWithKeys(fn ($c) => [$c->property_id => $c->hero_image]);
+        $slugs = $published->mapWithKeys(fn ($c) => [$c->user_id . '|' . $c->property_id => $c->subdomain]);
+        $rows = $properties->map(function ($p) use ($rooms, $propertyCounts, $heroImages, $slugs) {
             // Mirrors property(): rooms without a propertyId belong to single-property owners.
             $own = $rooms->filter(fn ($r) => (int) $r->user_id === (int) $p->user_id
                 && ($r->propertyId === $p->id || ($r->propertyId === null && (int) ($propertyCounts[$p->user_id] ?? 0) === 1)));
@@ -55,11 +57,12 @@ class PublicController extends Controller
 
             return [
                 'id' => $p->id,
+                'slug' => $slugs[$p->user_id . '|' . $p->id] ?? null,
                 'name' => $p->name,
                 'type' => $p->type,
                 'city' => $p->city,
                 'address' => $p->address,
-                'coverImage' => $p->coverImage ?: ($own->first()?->images[0] ?? null),
+                'coverImage' => $p->coverImage ?: ($heroImages[$p->id] ?? null) ?: ($own->first()?->images[0] ?? null),
                 'facilities' => array_slice($p->facilities ?? [], 0, 6),
                 'availableRooms' => $own->count(),
                 'startPriceMonth' => $monthly->map(fn ($r) => $r->pricePerMonth ?: $r->price)->min() ?? $p->startPriceMonth,
@@ -78,40 +81,58 @@ class PublicController extends Controller
         return response()->json($rows);
     }
 
-    public function property(string $id)
+    /**
+     * Published property + its website config, looked up by property id or by the website's
+     * public slug (website_configs.subdomain). Null when missing or unpublished.
+     *
+     * @return array{0: Property, 1: WebsiteConfig}|null
+     */
+    public static function resolvePublished(string $key): ?array
     {
-        $property = Property::find($id);
-        if (! $property) return response()->json(['error' => 'Properti tidak ditemukan'], 404);
+        $property = Property::find($key);
+        if ($property) {
+            $config = WebsiteConfig::where('user_id', $property->user_id)
+                ->where('property_id', $property->id)->where('is_published', true)->first();
+            return $config ? [$property, $config] : null;
+        }
 
-        $config = WebsiteConfig::where('user_id', $property->user_id)
-            ->where('property_id', $id)->where('is_published', true)->first();
-        if (! $config) return response()->json(['error' => 'Website belum dipublikasikan'], 404);
+        $config = WebsiteConfig::where('subdomain', $key)->where('is_published', true)->first();
+        $property = $config ? Property::where('id', $config->property_id)->where('user_id', $config->user_id)->first() : null;
+        return $property ? [$property, $config] : null;
+    }
 
+    /** Vacant rooms shown on a property's public page. */
+    public static function publicRooms(Property $property)
+    {
+        $id = $property->id;
         $includeLegacyRooms = Property::where('user_id', $property->user_id)->count() === 1;
-        $rooms = Room::where('user_id', $property->user_id)
+        return Room::where('user_id', $property->user_id)
             ->where('status', 'Kosong')
             ->where(function ($query) use ($id, $includeLegacyRooms) {
                 $query->where('propertyId', $id);
                 if ($includeLegacyRooms) $query->orWhereNull('propertyId');
             })->get();
+    }
+
+    public function property(string $id)
+    {
+        $resolved = self::resolvePublished($id);
+        if (! $resolved) {
+            return response()->json(['error' => Property::whereKey($id)->exists() ? 'Website belum dipublikasikan' : 'Properti tidak ditemukan'], 404);
+        }
+        [$property, $config] = $resolved;
+        $rooms = self::publicRooms($property);
 
         return response()->json([
             'property' => $property,
+            // Public URL slug: the page lives at /p/{slug}.
+            'slug' => $config->subdomain,
             'rooms' => $rooms,
-            'websiteConfig' => [
-                'propertyId' => $id,
-                'templateId' => $config->template_id,
-                'headline' => $config->headline,
-                'subheadline' => $config->subheadline,
-                'aboutText' => $config->about_text,
-                'accentColor' => $config->accent_color,
-                'showAvailabilityWidget' => (bool) $config->show_availability_widget,
-                'showReviews' => (bool) $config->show_reviews,
-                'showFaq' => (bool) $config->show_faq,
-                'whatsappDirect' => $config->whatsapp_direct,
-                'sections' => $config->sections ?? [],
-                'isPublished' => true,
-            ],
+            'websiteConfig' => array_merge(
+                array_diff_key(WebsiteConfigController::serialize($config), array_flip(['subdomain', 'customDomain'])),
+                // Hidden custom sections stay private to the owner's editor.
+                ['customSections' => array_values(array_filter($config->custom_sections ?? [], fn ($s) => ! empty($s['enabled'])))],
+            ),
         ]);
     }
 

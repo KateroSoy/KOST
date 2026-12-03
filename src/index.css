@@ -152,3 +152,11 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #A8B7A1;
 }
+
+/* Horizontal scrollers (filter chips, editor tabs, thumbnails) without a visible bar */
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

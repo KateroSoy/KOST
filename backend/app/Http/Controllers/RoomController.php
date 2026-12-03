@@ -16,8 +16,18 @@ class RoomController extends Controller
             ->get();
     }
 
+    /** Room photos: uploaded (/api/uploads/...) or external http(s) URLs, at most 12. */
+    private function validateImages(Request $request): void
+    {
+        $request->validate([
+            'images' => 'sometimes|nullable|array|max:12',
+            'images.*' => ['string', 'max:2048', 'regex:#^(/api/uploads/|https?://)#i'],
+        ]);
+    }
+
     public function store(Request $request)
     {
+        $this->validateImages($request);
         $data = $request->all();
         $data['user_id'] = $request->user()->id;
 
@@ -38,6 +48,7 @@ class RoomController extends Controller
         if (! $room) {
             return response()->json(['error' => 'Kamar tidak ditemukan'], 404);
         }
+        $this->validateImages($request);
 
         // id and user_id are fillable for upserts, but an edit must never move the room.
         $room->fill($request->except(['id', 'user_id']));

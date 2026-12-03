@@ -15,21 +15,31 @@ import {
 
 // ─── Token helpers ────────────────────────────────────────────────────────────
 
+// Per-account data caches. They must never outlive the session that wrote them, or a
+// freshly registered account would start out showing demo data or a previous user's rows.
+const ACCOUNT_CACHE_KEYS = [
+  'kostos_settings', 'kostos_rooms', 'kostos_tenants', 'kostos_bills', 'kostos_expenses',
+  'kostos_complaints', 'kostos_properties', 'kostos_selected_property', 'kostos_bookings',
+  'kostos_operations', 'kostos_staff', 'kostos_website_configs', 'kostos_website_configs_array',
+  'kostos_auth_user', 'kostos_onboarding_property_id',
+];
+
+export const clearAccountCache = () => {
+  ACCOUNT_CACHE_KEYS.forEach(key => localStorage.removeItem(key));
+};
+
 export const getToken = (): string | null => localStorage.getItem('kostos_token');
-export const setToken = (token: string) => localStorage.setItem('kostos_token', token);
+export const setToken = (token: string) => {
+  // A new session (login or registration) always starts from the server's data only.
+  clearAccountCache();
+  localStorage.setItem('kostos_token', token);
+};
 export const clearToken = () => {
   localStorage.removeItem('kostos_token');
   localStorage.removeItem('kostos_owner_slug');
-  localStorage.removeItem('kostos_settings');
-  localStorage.removeItem('kostos_rooms');
-  localStorage.removeItem('kostos_tenants');
-  localStorage.removeItem('kostos_bills');
-  localStorage.removeItem('kostos_expenses');
-  localStorage.removeItem('kostos_complaints');
-  localStorage.removeItem('kostos_properties');
   localStorage.removeItem('kostos_logged_in');
-  localStorage.removeItem('kostos_selected_property');
   localStorage.removeItem('kostos_user_role');
+  clearAccountCache();
 };
 
 // ─── Fetch with auth headers & timeout ───────────────────────────────────────
@@ -94,6 +104,7 @@ export interface AuthResult {
     plan?: 'basic' | 'pro';
     effectivePlan?: 'basic' | 'pro';
     expiresAt?: string | null;
+    tourCompletedAt?: string | null;
   };
 }
 
@@ -156,6 +167,14 @@ export const authMe = async (): Promise<AuthResult['user'] & { email?: string }>
     throw new Error(data?.error || data?.message || 'Gagal memuat data akun');
   }
   return data;
+};
+
+/** Records that the first-login tour was finished or skipped, for every device. */
+export const completeOnboardingTour = async (): Promise<string | null> => {
+  const res = await fetchWithAuth('/api/auth/tour-complete', { method: 'POST' });
+  if (!res.ok) throw new Error('Gagal menyimpan status tur');
+  const data = await parseJsonResponse(res);
+  return data?.tourCompletedAt ?? null;
 };
 
 // ─── Super Admin API Calls ───────────────────────────────────────────────────
@@ -232,6 +251,8 @@ export const fetchPublicOwnerData = async (slug: string): Promise<PublicOwnerDat
 
 export interface PublicPropertyData {
   property: Property;
+  /** Public URL slug — the page's canonical address is /p/{slug}. */
+  slug?: string;
   rooms: Room[];
   websiteConfig: import('./types').WebsiteConfig;
 }
@@ -248,6 +269,7 @@ export const fetchPublicPropertyData = async (id: string): Promise<PublicPropert
 
 export interface PublicListing {
   id: string;
+  slug?: string | null;
   name: string;
   type: string;
   city?: string;
@@ -568,6 +590,78 @@ const getLocalStorageFallback = () => {
     staffList:  parseLocal('kostos_staff', INITIAL_STAFF),
     websiteConfigs: parseLocal('kostos_website_configs_array', Object.values(INITIAL_WEBSITE_CONFIGS)),
   };
+};
+
+// ─── Image upload ─────────────────────────────────────────────────────────────
+
+const MAX_IMAGE_EDGE = 1600;
+
+const readAsDataUrl = (blob: Blob): Promise<string> => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+  reader.readAsDataURL(blob);
+});
+
+// Phone photos are often 5–12 MB; shrink to ≤1600px JPEG/WebP before upload so pages
+// load fast and uploads stay well under the server's 5 MB limit. GIFs keep their animation.
+const compressImage = async (file: File): Promise<Blob> => {
+  if (file.type === 'image/gif') return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('File bukan gambar yang valid.'));
+      el.src = url;
+    });
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+    if (scale === 1 && file.size <= 600 * 1024) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const type = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, 0.82));
+    return blob && blob.size < file.size ? blob : file;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+};
+
+/**
+ * Uploads one image and returns the URL to store on the room / website config.
+ * Without a session (interactive demo) the image stays in the browser as a data URL.
+ */
+export const uploadImage = async (file: File): Promise<string> => {
+  if (!file.type.startsWith('image/')) throw new Error('Pilih file gambar (JPG, PNG, WebP, atau GIF).');
+  const blob = await compressImage(file);
+  if (!getToken()) return readAsDataUrl(blob);
+
+  const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : blob.type === 'image/gif' ? 'gif' : 'jpg';
+  const form = new FormData();
+  form.append('file', blob, `upload.${ext}`);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  try {
+    const res = await fetch('/api/uploads', {
+      method: 'POST',
+      headers: { Accept: 'application/json', Authorization: `Bearer ${getToken()}` },
+      body: form,
+      signal: controller.signal,
+    });
+    const data = await parseJsonResponse(res).catch(() => null);
+    if (!res.ok || !data?.url) {
+      throw new Error(data?.errors?.file?.[0] || data?.message || 'Gambar gagal diunggah. Coba lagi.');
+    }
+    return data.url;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw new Error('Unggahan terlalu lama. Periksa koneksi lalu coba lagi.');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 // ─── Data sync (POST/PUT/PATCH/DELETE) ────────────────────────────────────────

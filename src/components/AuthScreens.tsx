@@ -3,12 +3,13 @@ import { Buildings, ArrowLeft, ArrowRight, User, Key, Phone, MapPin, Check, Chec
 import { KostSettings, Room, Tenant, BankAccount, PropertyType } from '../types';
 import { authLogin, authRegister, setToken } from '../api';
 import { ElegantSelect } from './ElegantSelect';
+import { BrandLogo } from './BrandLogo';
 
 interface AuthScreensProps {
   viewMode: 'login' | 'register' | 'onboarding';
   onGoBackLanding: () => void;
   onSetViewMode: (mode: 'login' | 'register' | 'onboarding' | 'dashboard') => void;
-  onInitializeKost: (kostConfig: Partial<KostSettings>, roomCount: number, basePrice: number, templateId?: string, subdomain?: string, propertyMeta?: { city: string; type: PropertyType }) => Promise<void>;
+  onInitializeKost: (kostConfig: Partial<KostSettings>, basePrice: number, templateId?: string, subdomain?: string, propertyMeta?: { city: string; type: PropertyType }) => Promise<void>;
 }
 
 export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitializeKost }: AuthScreensProps) {
@@ -26,18 +27,30 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
   const [regError, setRegError] = useState('');
   const [regLoading, setRegLoading] = useState(false);
 
-  // 5-Step Onboarding states (Section 33 of prompt)
+  // 4-step onboarding. Fields start empty (prefilled only from the registration form) and no
+  // rooms are generated — a new account starts with a clean slate.
+  const OB_STEPS = 4;
   const [obStep, setObStep] = useState(1);
-  const [obPropName, setObPropName] = useState('Green House Kemang');
-  const [obPropType, setObPropType] = useState('Coliving');
-  const [obOwnerName, setObOwnerName] = useState('Hendra Wijaya');
-  const [obAddress, setObAddress] = useState('Jl. Kemang Timur No. 42, Jakarta Selatan');
-  const [obCity, setObCity] = useState('Jakarta Selatan');
-  const [obWhatsapp, setObWhatsapp] = useState('081298765432');
-  const [obRoomCount, setObRoomCount] = useState(8);
-  const [obBasePrice, setObBasePrice] = useState(4500000);
+  const [obPropName, setObPropName] = useState('');
+  const [obPropType, setObPropType] = useState('Kost');
+  const [obOwnerName, setObOwnerName] = useState('');
+  const [obAddress, setObAddress] = useState('');
+  const [obCity, setObCity] = useState('');
+  const [obWhatsapp, setObWhatsapp] = useState('');
+  const [obBasePrice, setObBasePrice] = useState(0);
   const [obTemplate, setObTemplate] = useState<'align' | 'urban' | 'serene'>('align');
-  const [obSubdomain, setObSubdomain] = useState('greenhousekemang');
+  const [obSubdomain, setObSubdomain] = useState('');
+  const [obStepError, setObStepError] = useState('');
+
+  const goToStep = (step: number) => {
+    if (step > 1 && !obPropName.trim()) {
+      setObStepError('Nama properti wajib diisi.');
+      setObStep(1);
+      return;
+    }
+    setObStepError('');
+    setObStep(step);
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,15 +114,14 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
     try {
       await onInitializeKost(
       {
-        kostName: obPropName,
-        ownerName: obOwnerName,
-        address: `${obAddress}, ${obCity}`,
-        whatsapp: obWhatsapp,
+        kostName: obPropName.trim(),
+        ownerName: obOwnerName.trim(),
+        address: [obAddress.trim(), obCity.trim()].filter(Boolean).join(', '),
+        whatsapp: obWhatsapp.trim(),
       },
-      obRoomCount,
       obBasePrice,
       obTemplate,
-      obSubdomain,
+      obSubdomain || obPropName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'properti',
       { city: obCity.trim(), type: obPropType as PropertyType }
       );
       localStorage.setItem('kostos_logged_in', 'true');
@@ -130,17 +142,10 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
         
         {/* Top Header */}
         <div className="max-w-2xl mx-auto w-full flex items-center justify-between py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#173B30] text-[#F5F1E8] flex items-center justify-center font-black shadow-sm">
-              <Buildings weight="duotone" className="h-5 w-5" />
-            </div>
-            <span className="text-lg font-bold font-display text-[#173B30]">
-              BISNIESGO <span className="font-light text-[#315A49]">Living</span>
-            </span>
-          </div>
+          <BrandLogo className="h-10 sm:h-12" />
 
           <span className="text-xs font-bold text-[#6E746F]">
-            Langkah {obStep} dari 5
+            Langkah {obStep} dari {OB_STEPS}
           </span>
         </div>
 
@@ -161,7 +166,7 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
           <div className="w-full bg-zinc-200 h-1.5 rounded-full overflow-hidden">
             <div 
               className="bg-[#173B30] h-full transition-all duration-300"
-              style={{ width: `${(obStep / 5) * 100}%` }}
+              style={{ width: `${(obStep / OB_STEPS) * 100}%` }}
             />
           </div>
 
@@ -181,6 +186,7 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
               </div>
 
               <div className="space-y-3 pt-2 text-xs">
+                {obStepError && <p role="alert" className="text-rose-600 bg-rose-50 p-2.5 rounded-xl">{obStepError}</p>}
                 <div>
                   <label className="block font-bold text-[#171A18] mb-1">Nama Properti *</label>
                   <input
@@ -210,7 +216,7 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-[#171A18] mb-1">Kota</label>
                     <input
@@ -243,79 +249,26 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
                     className="w-full bg-white border border-[rgba(23,59,48,0.15)] rounded-xl px-3.5 py-2.5 text-xs text-[#171A18]"
                   />
                 </div>
-              </div>
-
-              <div className="pt-4 flex justify-end">
-                <button
-                  onClick={() => setObStep(2)}
-                  className="px-6 py-3 rounded-xl bg-[#173B30] text-[#F5F1E8] font-bold text-xs hover:bg-[#0f2720] shadow-md flex items-center gap-2 cursor-pointer"
-                >
-                  Lanjut ke Kamar <ArrowRight weight="duotone" className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: Tambahkan Kamar */}
-          {obStep === 2 && (
-            <div className="space-y-4">
-              <div>
-                <span className="text-xs font-bold text-[#A8B7A1] uppercase tracking-wider block">
-                  Langkah 2
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#171A18] font-editorial mt-1">
-                  Tambahkan Kamar Pertama
-                </h2>
-                <p className="text-xs text-[#6E746F] mt-1">
-                  Tentukan berapa jumlah kamar dan tarif sewa bulanan dasar Anda.
-                </p>
-              </div>
-
-              <div className="space-y-4 pt-2 text-xs">
-                <div>
-                  <label className="block font-bold text-[#171A18] mb-1">
-                    Jumlah Total Kamar / Unit: <strong className="text-[#173B30]">{obRoomCount} Kamar</strong>
-                  </label>
-                  <input
-                    type="range"
-                    min={2}
-                    max={40}
-                    value={obRoomCount}
-                    onChange={(e) => setObRoomCount(Number(e.target.value))}
-                    className="w-full accent-[#173B30]"
-                  />
-                  <div className="flex justify-between text-[10px] text-[#6E746F] mt-1">
-                    <span>2 Kamar</span>
-                    <span>20 Kamar</span>
-                    <span>40+ Kamar</span>
-                  </div>
-                </div>
 
                 <div>
-                  <label className="block font-bold text-[#171A18] mb-1">
-                    Estimasi Tarif Sewa Bulanan Dasar (Rp)
-                  </label>
+                  <label className="block font-bold text-[#171A18] mb-1">Tarif Mulai per Bulan (Rp) <span className="font-normal text-[#6E746F]">— opsional</span></label>
                   <input
                     type="number"
-                    value={obBasePrice}
-                    onChange={(e) => setObBasePrice(Number(e.target.value))}
+                    min={0}
+                    value={obBasePrice || ''}
+                    onChange={(e) => setObBasePrice(Math.max(0, Number(e.target.value)))}
+                    placeholder="Contoh: 1500000"
                     className="w-full bg-white border border-[rgba(23,59,48,0.15)] rounded-xl px-3.5 py-2.5 text-xs text-[#171A18]"
                   />
                   <p className="text-[10px] text-[#6E746F] mt-1">
-                    Anda dapat mengatur tarif dan nama tiap kamar secara spesifik nanti di dashboard.
+                    Kamar, foto, dan tarif tiap unit Anda tambahkan sendiri dari menu Kamar setelah masuk dashboard.
                   </p>
                 </div>
               </div>
 
-              <div className="pt-4 flex items-center justify-between">
+              <div className="pt-4 flex justify-end">
                 <button
-                  onClick={() => setObStep(1)}
-                  className="px-4 py-2.5 rounded-xl border border-[rgba(23,59,48,0.20)] text-xs font-bold text-[#173B30]"
-                >
-                  ← Kembali
-                </button>
-                <button
-                  onClick={() => setObStep(3)}
+                  onClick={() => goToStep(2)}
                   className="px-6 py-3 rounded-xl bg-[#173B30] text-[#F5F1E8] font-bold text-xs hover:bg-[#0f2720] shadow-md flex items-center gap-2 cursor-pointer"
                 >
                   Pilih Tampilan <ArrowRight weight="duotone" className="h-4 w-4" />
@@ -324,12 +277,12 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
             </div>
           )}
 
-          {/* STEP 3: Pilih Tampilan Template */}
-          {obStep === 3 && (
+          {/* STEP 2: Pilih Tampilan Template */}
+          {obStep === 2 && (
             <div className="space-y-4">
               <div>
                 <span className="text-xs font-bold text-[#A8B7A1] uppercase tracking-wider block">
-                  Langkah 3
+                  Langkah 2
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#171A18] font-editorial mt-1">
                   Pilih Tampilan Website
@@ -369,13 +322,13 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
 
               <div className="pt-4 flex items-center justify-between">
                 <button
-                  onClick={() => setObStep(2)}
+                  onClick={() => goToStep(1)}
                   className="px-4 py-2.5 rounded-xl border border-[rgba(23,59,48,0.20)] text-xs font-bold text-[#173B30]"
                 >
                   ← Kembali
                 </button>
                 <button
-                  onClick={() => setObStep(4)}
+                  onClick={() => goToStep(3)}
                   className="px-6 py-3 rounded-xl bg-[#173B30] text-[#F5F1E8] font-bold text-xs hover:bg-[#0f2720] shadow-md flex items-center gap-2 cursor-pointer"
                 >
                   Preview Website <ArrowRight weight="duotone" className="h-4 w-4" />
@@ -384,12 +337,12 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
             </div>
           )}
 
-          {/* STEP 4: Preview Website */}
-          {obStep === 4 && (
+          {/* STEP 3: Preview Website */}
+          {obStep === 3 && (
             <div className="space-y-4">
               <div>
                 <span className="text-xs font-bold text-[#A8B7A1] uppercase tracking-wider block">
-                  Langkah 4
+                  Langkah 3
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#171A18] font-editorial mt-1">
                   Preview Website Publik
@@ -402,20 +355,20 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
               {/* Mini Preview Mockup */}
               <div className="rounded-2xl border border-[rgba(23,59,48,0.15)] overflow-hidden bg-white shadow-md">
                 <div className="bg-[#173B30] text-[#F5F1E8] px-4 py-2 text-[11px] font-mono flex items-center justify-between">
-                  <span>https://{obSubdomain}.bisniesgo.id</span>
+                  <span>https://{window.location.host}/p/{obSubdomain}</span>
                   <span className="uppercase text-emerald-300 font-bold">{obTemplate}</span>
                 </div>
                 <div className="p-4 bg-[#F5F1E8] space-y-3">
-                  <span className="text-[10px] uppercase font-bold text-[#A8B7A1]">{obPropType} di {obCity}</span>
-                  <h4 className="text-xl font-bold text-[#171A18] font-editorial">{obPropName}</h4>
-                  <p className="text-xs text-[#6E746F]">{obAddress}</p>
-                  <div className="p-3 bg-white rounded-xl border border-[rgba(23,59,48,0.08)] flex justify-between items-center text-xs">
+                  <span className="text-[10px] uppercase font-bold text-[#A8B7A1]">{obPropType}{obCity ? ` di ${obCity}` : ''}</span>
+                  <h4 className="text-xl font-bold text-[#171A18] font-editorial break-words">{obPropName}</h4>
+                  {obAddress && <p className="text-xs text-[#6E746F]">{obAddress}</p>}
+                  <div className="p-3 bg-white rounded-xl border border-[rgba(23,59,48,0.08)] flex flex-wrap gap-2 justify-between items-center text-xs">
                     <div>
                       <span className="text-[10px] text-[#6E746F] block">Tarif Mulai</span>
-                      <strong className="text-[#173B30]">Rp {obBasePrice.toLocaleString('id-ID')} / bulan</strong>
+                      <strong className="text-[#173B30]">{obBasePrice > 0 ? `Rp ${obBasePrice.toLocaleString('id-ID')} / bulan` : 'Diatur per kamar'}</strong>
                     </div>
-                    <span className="bg-emerald-100 text-emerald-900 text-[10px] font-bold px-2 py-0.5 rounded">
-                      {obRoomCount} Kamar Siap Huni
+                    <span className="bg-amber-50 text-amber-900 text-[10px] font-bold px-2 py-0.5 rounded">
+                      Kamar ditambahkan dari dashboard
                     </span>
                   </div>
                 </div>
@@ -423,13 +376,13 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
 
               <div className="pt-4 flex items-center justify-between">
                 <button
-                  onClick={() => setObStep(3)}
+                  onClick={() => goToStep(2)}
                   className="px-4 py-2.5 rounded-xl border border-[rgba(23,59,48,0.20)] text-xs font-bold text-[#173B30]"
                 >
                   ← Kembali
                 </button>
                 <button
-                  onClick={() => setObStep(5)}
+                  onClick={() => goToStep(4)}
                   className="px-6 py-3 rounded-xl bg-[#173B30] text-[#F5F1E8] font-bold text-xs hover:bg-[#0f2720] shadow-md flex items-center gap-2 cursor-pointer"
                 >
                   Lanjut ke Simpan <ArrowRight weight="duotone" className="h-4 w-4" />
@@ -438,8 +391,8 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
             </div>
           )}
 
-          {/* STEP 5: Save */}
-          {obStep === 5 && (
+          {/* STEP 4: Save */}
+          {obStep === 4 && (
             <div className="space-y-5 text-center py-4">
               <div className="h-16 w-16 rounded-full bg-emerald-50 text-[#173B30] border border-[#173B30]/15 flex items-center justify-center mx-auto shadow-xs">
                 <Globe className="h-8 w-8 stroke-[1.5]" />
@@ -447,27 +400,27 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
 
               <div>
                 <span className="text-xs font-bold text-[#A8B7A1] uppercase tracking-wider block">
-                  Langkah 5
+                  Langkah 4
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#171A18] font-editorial mt-1">
                   Simpan Properti Anda
                 </h2>
                 <p className="text-xs text-[#6E746F] max-w-sm mx-auto mt-1">
-                  Simpan pengaturan dan kamar Anda untuk mulai mengelola properti. Alamat khusus memerlukan konfigurasi domain terpisah.
+                  Properti Anda disiapkan dalam keadaan kosong — tanpa data contoh. Setelah masuk, tambahkan kamar beserta fotonya dari menu Kamar.
                 </p>
               </div>
 
               <div className="bg-white p-4 rounded-2xl border border-[rgba(23,59,48,0.12)] max-w-sm mx-auto space-y-2 text-xs">
                 <span className="text-[10px] text-[#6E746F] block">Alamat khusus yang diminta:</span>
                 <p className="font-mono font-bold text-[#173B30] text-sm">
-                  {obSubdomain}.bisniesgo.id
+                  {window.location.host}/p/{obSubdomain}
                 </p>
                 <span className="text-[10px] text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded inline-flex items-center gap-1 font-semibold">
                   <CheckCircle weight="duotone" className="h-3 w-3" /> Belum aktif hingga domain dikonfigurasi
                 </span>
               </div>
 
-              <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="pt-4 flex flex-col items-center justify-center gap-3">
                 {onboardingError && <p role="alert" className="text-sm text-rose-700">{onboardingError}</p>}
                 <button
                   onClick={handleFinishOnboarding}
@@ -507,18 +460,11 @@ export function AuthScreens({ viewMode, onGoBackLanding, onSetViewMode, onInitia
         </button>
 
         {/* Logo Header */}
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-[#173B30] text-[#F5F1E8] flex items-center justify-center font-black shadow-sm">
-            <Buildings weight="duotone" className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold font-display text-[#173B30]">
-              BISNIESGO <span className="font-light text-[#315A49]">Living</span>
-            </h1>
-            <p className="text-[10px] text-[#6E746F] font-semibold uppercase">
-              {viewMode === 'login' ? 'Masuk ke Dashboard' : 'Pendaftaran Pengelola Baru'}
-            </p>
-          </div>
+        <div className="flex flex-col items-center text-center gap-2 pt-1">
+          <BrandLogo className="h-14 sm:h-16" />
+          <h1 className="text-[11px] text-[#6E746F] font-bold uppercase tracking-wider">
+            {viewMode === 'login' ? 'Masuk ke Dashboard' : 'Pendaftaran Pengelola Baru'}
+          </h1>
         </div>
 
         {viewMode === 'login' ? (

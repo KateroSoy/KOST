@@ -22,6 +22,9 @@ DirectoryIndex index.html index.php
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 
+    # Crawlable pages rendered by Laravel (per-property SEO tags, sitemap, llms.txt)
+    RewriteRule ^(p/[^/]+|hunian(/[^/]+)?|sitemap\.xml|llms\.txt)$ index.php [L]
+
     # Handle Frontend SPA Fallback to index.html for all non-API paths
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

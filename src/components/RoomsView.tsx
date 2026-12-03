@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { MagnifyingGlass, Plus, Faders, Tag, Check, CheckCircle, Warning, Users, Hammer, List, X, Trash, PencilSimple, Buildings, Eye } from '@phosphor-icons/react';
+import { MagnifyingGlass, Plus, Faders, Tag, Check, CheckCircle, Warning, Users, Hammer, List, X, Trash, PencilSimple, Buildings, Eye, Bed, Images } from '@phosphor-icons/react';
 import { Room, Tenant, Bill, RoomStatus, RoomType, HousekeepingStatus } from '../types';
 import { ElegantSelect } from './ElegantSelect';
 import { generateId } from '../utils';
+import { ImageGalleryField } from './ImageUploadField';
 
 interface RoomsViewProps {
   rooms: Room[];
@@ -43,7 +44,10 @@ export function RoomsView({
   const [roomSize, setRoomSize] = useState('4x4 m');
   const [roomNotes, setRoomNotes] = useState('');
   const [selectedFacilities, setSelectedFacilities] = useState<string[]>(['AC', 'WiFi', 'Private Bathroom', 'Queen Bed']);
+  const [roomImages, setRoomImages] = useState<string[]>([]);
   const [formError, setFormError] = useState('');
+  // Photo index shown in the detail modal.
+  const [detailPhoto, setDetailPhoto] = useState(0);
 
   const AVAILABLE_FACILITIES = [
     'Private Bathroom', 'AC', 'Workspace', 'Queen Bed', 'King Bed', 
@@ -68,6 +72,7 @@ export function RoomsView({
     setRoomSize('4x4 m');
     setRoomNotes('');
     setSelectedFacilities(['AC', 'WiFi', 'Private Bathroom', 'Queen Bed']);
+    setRoomImages([]);
     setFormError('');
     setShowAddForm(true);
   };
@@ -82,6 +87,7 @@ export function RoomsView({
     setRoomSize(room.size || '');
     setRoomNotes(room.notes || '');
     setSelectedFacilities(room.facilities || []);
+    setRoomImages(room.images || []);
     setFormError('');
     onSelectRoomId(null);
     setShowAddForm(true);
@@ -115,6 +121,7 @@ export function RoomsView({
         size: roomSize,
         facilities: selectedFacilities,
         notes: roomNotes,
+        images: roomImages,
       });
       setFormError('');
       closeForm();
@@ -134,7 +141,7 @@ export function RoomsView({
       size: roomSize,
       facilities: selectedFacilities,
       notes: roomNotes,
-      images: ['https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&auto=format&fit=crop&q=80']
+      images: roomImages,
     };
 
     onAddRoom(newRoom);
@@ -159,6 +166,8 @@ export function RoomsView({
   });
 
   const activeDetailRoom = rooms.find(r => r.id === selectedRoomId);
+  const detailImages = activeDetailRoom?.images || [];
+  const detailIndex = Math.min(detailPhoto, Math.max(0, detailImages.length - 1));
   const roomTenant = activeDetailRoom && activeDetailRoom.tenantId 
     ? tenants.find(t => t.id === activeDetailRoom.tenantId) 
     : null;
@@ -219,6 +228,28 @@ export function RoomsView({
       </div>
 
       {/* 2. ROOMS GRID */}
+      {rooms.length === 0 && (
+        <div className="bg-white rounded-3xl shadow-sm px-6 py-12 sm:py-16 text-center flex flex-col items-center">
+          <div className="h-16 w-16 rounded-2xl bg-[#F5F1E8] text-[#173B30] flex items-center justify-center mb-4">
+            <Bed weight="duotone" className="h-8 w-8" />
+          </div>
+          <h3 className="text-lg font-bold text-[#171A18] font-editorial">Belum ada kamar</h3>
+          <p className="text-xs text-[#6E746F] mt-1.5 max-w-xs leading-relaxed">
+            Tambahkan kamar atau unit pertama Anda lengkap dengan foto, tarif, dan fasilitas. Kamar yang tersedia langsung tampil di website properti.
+          </p>
+          <button
+            onClick={openAddForm}
+            className="mt-5 px-5 py-3 rounded-full bg-[#173B30] text-[#F5F1E8] hover:bg-[#0f2720] text-sm font-bold transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-[#173b30]/20"
+          >
+            <Plus weight="bold" className="h-4 w-4" /> Tambah Kamar Pertama
+          </button>
+        </div>
+      )}
+      {rooms.length > 0 && filteredRooms.length === 0 && (
+        <div className="bg-white rounded-3xl shadow-sm px-6 py-10 text-center text-sm text-[#6E746F]">
+          Tidak ada kamar yang cocok dengan pencarian atau filter.
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-10">
         {filteredRooms.map((room) => {
           const isAvailable = room.status === 'Kosong';
@@ -233,11 +264,18 @@ export function RoomsView({
             >
               {/* Room Image & Badges */}
               <div className="relative aspect-[16/10] bg-zinc-100 overflow-hidden m-2 rounded-[24px]">
-                <img
-                  src={room.images?.[0] || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&auto=format&fit=crop&q=80'}
-                  alt={room.number}
-                  className="w-full h-full object-cover"
-                />
+                {room.images?.[0] ? (
+                  <img src={room.images[0]} alt={`Kamar ${room.number}`} className="w-full h-full object-cover" loading="lazy" />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(room)}
+                    className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#A8B7A1] hover:text-[#173B30] transition-colors cursor-pointer"
+                  >
+                    <Images weight="duotone" className="h-8 w-8" />
+                    <span className="text-[11px] font-bold">Tambah foto kamar</span>
+                  </button>
+                )}
                 <div className="absolute top-3 left-3">
                   {isAvailable && (
                     <span className="bg-white/90 backdrop-blur-sm text-emerald-800 text-[10px] font-extrabold px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1">
@@ -261,8 +299,15 @@ export function RoomsView({
                   )}
                 </div>
 
-                <div className="absolute bottom-3 right-3 bg-black/50 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1.5 rounded-full">
-                  Lantai {room.floor}
+                <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
+                  {(room.images?.length || 0) > 1 && (
+                    <span className="bg-black/50 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1.5 rounded-full flex items-center gap-1">
+                      <Images weight="bold" className="h-3 w-3" /> {room.images?.length}
+                    </span>
+                  )}
+                  <span className="bg-black/50 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1.5 rounded-full">
+                    Lantai {room.floor}
+                  </span>
                 </div>
               </div>
 
@@ -287,7 +332,7 @@ export function RoomsView({
                         <PencilSimple weight="duotone" className="h-5 w-5" />
                       </button>
                       <button
-                        onClick={() => onSelectRoomId(room.id)}
+                        onClick={() => { setDetailPhoto(0); onSelectRoomId(room.id); }}
                         aria-label={`Detail Kamar ${room.number}`}
                         className="h-10 w-10 rounded-full bg-[#F5F1E8] flex items-center justify-center text-[#173B30] shadow-sm hover:bg-[#E5DCC5] transition-colors"
                       >
@@ -352,7 +397,7 @@ export function RoomsView({
       {/* 3. ROOM DETAIL MODAL */}
       {activeDetailRoom && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="bg-[#FBF9F5] sm:rounded-3xl rounded-t-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 slide-up-animation">
+          <div className="bg-[#FBF9F5] sm:rounded-3xl rounded-t-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6 slide-up-animation">
             <div className="flex items-center justify-between border-b border-[#E5DCC5] pb-4">
               <div>
                 <span className="text-[10px] font-bold text-[#A8B7A1] uppercase tracking-wider">Detail Kamar</span>
@@ -365,6 +410,31 @@ export function RoomsView({
                 <X weight="duotone" className="h-5 w-5" />
               </button>
             </div>
+
+            {detailImages.length > 0 && (
+              <div className="space-y-2">
+                <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-zinc-100">
+                  <img src={detailImages[detailIndex]} alt={`Kamar ${activeDetailRoom.number}`} className="w-full h-full object-cover" />
+                </div>
+                {detailImages.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+                    {detailImages.map((src, i) => (
+                      <button
+                        key={`${src}-${i}`}
+                        type="button"
+                        onClick={() => setDetailPhoto(i)}
+                        aria-label={`Foto ${i + 1}`}
+                        className={`h-12 w-16 shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
+                          i === detailIndex ? 'border-[#173B30]' : 'border-transparent opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <img src={src} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="space-y-4 text-sm">
               <div className="flex justify-between items-center">
@@ -429,8 +499,8 @@ export function RoomsView({
 
       {/* 4. ADD ROOM FORM MODAL */}
       {showAddForm && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#FBF9F5] border border-[rgba(23,59,48,0.15)] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="bg-[#FBF9F5] border border-[rgba(23,59,48,0.15)] rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[94vh] overflow-y-auto p-5 sm:p-6 pb-0 sm:pb-0 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[rgba(23,59,48,0.10)] pb-3">
               <h3 className="text-lg font-bold text-[#171A18] font-editorial">{editingRoomId ? `Edit Kamar ${rooms.find(r => r.id === editingRoomId)?.number ?? ''}` : 'Tambah Kamar Baru'}</h3>
               <button onClick={closeForm} className="p-1 text-[#6E746F]">
@@ -443,6 +513,14 @@ export function RoomsView({
             )}
 
             <form onSubmit={handleAddSubmit} className="space-y-3.5 text-xs">
+              <ImageGalleryField
+                label="Foto Kamar"
+                hint="Foto pertama menjadi sampul di dashboard dan website. Maks. 12 foto, otomatis dikompres."
+                images={roomImages}
+                onChange={setRoomImages}
+                max={12}
+              />
+
               <div>
                 <label className="block font-bold text-[#171A18] mb-1">Nomor / Nama Kamar *</label>
                 <input
@@ -547,7 +625,7 @@ export function RoomsView({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[rgba(23,59,48,0.10)] flex justify-end gap-2">
+              <div className="pt-3 border-t border-[rgba(23,59,48,0.10)] flex justify-end gap-2 sticky bottom-0 z-10 bg-[#FBF9F5] -mx-5 sm:-mx-6 px-5 sm:px-6 pb-5 sm:pb-6">
                 <button
                   type="button"
                   onClick={closeForm}

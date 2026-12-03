@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BrandLogo } from './BrandLogo';
 import { SquaresFour, House, Users, Receipt, CalendarCheck, Wrench, ChartBar, Gear, SignOut, CaretRight, Buildings, Globe, Crown, Shield, Laptop, DotsThree, X, ArrowUpRight, Sparkle, Lock, FileText, TrendDown, ShieldWarning } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Property, UserRole } from '../types';
@@ -77,18 +78,11 @@ export function SidebarAndNav({
         
         {/* Brand Header */}
         <div className="p-5 border-b border-emerald-900/60 flex items-center justify-between relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-[#F5F1E8] text-[#173B30] flex items-center justify-center font-black shadow-md">
-              <Buildings weight="duotone" className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-lg font-black tracking-tight text-[#F5F1E8] font-display">
-                BISNIESGO <span className="font-light text-emerald-300">Living</span>
-              </span>
-              <p className="text-[9px] font-bold tracking-widest uppercase mt-0.5 text-emerald-300/80">
-                {isSuperAdmin ? 'SUPER ADMIN' : 'PENGELOLA HUNIAN'}
-              </p>
-            </div>
+          <div className="flex flex-col items-start gap-1.5 min-w-0">
+            <BrandLogo tone="light" className="h-12" />
+            <p className="text-[9px] font-bold tracking-widest uppercase text-emerald-300/80 pl-1">
+              {isSuperAdmin ? 'SUPER ADMIN' : 'PENGELOLA HUNIAN'}
+            </p>
           </div>
         </div>
 
@@ -103,7 +97,7 @@ export function SidebarAndNav({
                 {isSuperAdmin ? 'Master Admin' : (selectedPropertyId === 'all' ? `Semua Properti (${properties.length})` : (activeProperty?.name || kostName))}
               </p>
               <p className="text-[10px] text-emerald-200/70 truncate mt-0.5">
-                {isSuperAdmin ? 'Pengelola Platform' : (selectedPropertyId === 'all' ? 'Akun Pemilik' : `${activeProperty?.type || 'Coliving'} • ${activeProperty?.city || 'Jakarta'}`)}
+                {isSuperAdmin ? 'Pengelola Platform' : (selectedPropertyId === 'all' ? 'Akun Pemilik' : [activeProperty?.type || 'Properti', activeProperty?.city].filter(Boolean).join(' • '))}
               </p>
             </div>
           </div>
@@ -111,6 +105,7 @@ export function SidebarAndNav({
           {/* Quick Button to Public Website */}
           {onViewGuestPortal && (
             <button
+              data-tour="view-website"
               onClick={onViewGuestPortal}
               className="mt-3.5 w-full py-2 px-2.5 bg-[#F5F1E8]/10 hover:bg-[#F5F1E8]/20 border border-emerald-700/50 text-emerald-100 hover:text-white text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
             >
@@ -131,6 +126,7 @@ export function SidebarAndNav({
               <button
                 key={item.id}
                 id={`sidebar-tab-${item.id}`}
+                data-tour={`nav-${item.id}`}
                 onClick={() => onChangeTab(item.id)}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer group ${
                   isActive
@@ -188,6 +184,7 @@ export function SidebarAndNav({
             return (
               <button
                 key={tab.id}
+                data-tour={`nav-${tab.id}`}
                 onClick={() => handleMobileTabSelect(tab.id)}
                 className={`relative flex items-center justify-center h-10 px-4 rounded-full transition-colors cursor-pointer z-10 ${
                   isActive
@@ -226,6 +223,8 @@ export function SidebarAndNav({
 
           {/* More Menu Pill Button */}
           <button
+            data-tour="nav-more"
+            aria-label="Menu lainnya"
             onClick={() => setMobileMenuOpen(true)}
             className={`relative flex items-center justify-center h-10 px-4 rounded-full transition-colors cursor-pointer z-10 ${
               isCurrentTabInSecondary

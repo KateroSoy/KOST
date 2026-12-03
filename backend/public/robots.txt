@@ -1,2 +1,6 @@
+# BISNIESGO Living — public property websites are open to search and AI crawlers.
 User-agent: *
-Disallow:
+Allow: /api/uploads/
+Disallow: /api/
+
+Sitemap: https://living.bisnies.id/sitemap.xml

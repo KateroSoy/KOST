@@ -60,7 +60,39 @@ export function DashboardView({
 
   return (
     <div className="space-y-6 pb-6 animate-in fade-in duration-300">
-      
+
+      {/* Getting started — only while the account has no rooms yet */}
+      {rooms.length === 0 && (
+        <div className="bg-[#173B30] text-[#F5F1E8] rounded-[28px] p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#A8B7A1]">
+            <Sparkle weight="duotone" className="h-4 w-4" /> Mulai dari sini
+          </div>
+          <h3 className="text-lg sm:text-xl font-bold font-editorial mt-1.5">Properti Anda siap diisi.</h3>
+          <p className="text-xs text-[#F5F1E8]/75 mt-1 max-w-xl">
+            Akun baru dimulai kosong tanpa data contoh. Tiga langkah untuk mulai menerima penghuni:
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+            {[
+              { n: 1, title: 'Tambah kamar & foto', desc: 'Nomor, tarif, fasilitas, dan foto tiap unit.', tab: 'rooms' },
+              { n: 2, title: 'Rapikan website', desc: 'Gambar utama, galeri, dan seksi kustom.', tab: 'website' },
+              { n: 3, title: 'Lengkapi pengaturan', desc: 'Rekening bank dan template pengingat.', tab: 'settings' },
+            ].map(step => (
+              <button
+                key={step.n}
+                onClick={() => onNavigateToTab(step.tab)}
+                className="text-left bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 transition-colors flex items-start gap-3 cursor-pointer"
+              >
+                <span className="h-7 w-7 rounded-full bg-[#F5F1E8] text-[#173B30] text-xs font-extrabold flex items-center justify-center shrink-0">{step.n}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold">{step.title}</span>
+                  <span className="block text-[11px] text-[#F5F1E8]/70 mt-0.5">{step.desc}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* ─────────────────────────────────────────────────────────────
           1. PROPERTY HERO SHOWCASE
       ───────────────────────────────────────────────────────────── */}
@@ -95,7 +127,7 @@ export function DashboardView({
             </h2>
             <p className="text-xs text-white/85 flex items-center gap-1.5 mt-0.5 font-medium">
               <MapPin weight="duotone" className="h-3.5 w-3.5 text-amber-300 shrink-0" />
-              <span className="truncate">{currentProperty.address || 'Jakarta'}</span>
+              <span className="truncate">{currentProperty.address || 'Alamat belum diisi'}</span>
             </p>
           </div>
         </div>

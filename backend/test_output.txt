@@ -1,0 +1,606 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ExampleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthat true is true[39m[90m                                                                                           [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\BillAndSettingModelTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mbill can be created found and deleted[39m[90m                                                                       [39m [90m0.16s[39m  
+  [31;1m⨯[39;22m[90m [39m[90msetting default due date day reads the existing seeded row[39m[90m                                                  [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\BillApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mbill store flips tenant and room then payment reaches lunas[39m[90m                                                 [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\ComplaintApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mcomplaint crud and patch does not auto create expense[39m[90m                                                       [39m [90m0.04s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\ComplaintModelTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mcomplaint can be created found and deleted[39m[90m                                                                  [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\ExpenseApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mexpense crud endpoints[39m[90m                                                                                      [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\ExpenseModelTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mexpense can be created found and deleted[39m[90m                                                                    [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\HealthTest[39m
+  [32;1m✓[39;22m[90m [39m[90mhealth endpoint returns ok[39m[90m                                                                                  [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\RestoreApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mrestore replaces all data and is restored back afterward[39m[90m                                                    [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mrestore requires kost settings[39m[90m                                                                              [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mrestore rejects explicit null kost settings[39m[90m                                                                 [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\RoomApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mroom crud endpoints[39m[90m                                                                                         [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\RoomModelTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mroom can be created found and deleted[39m[90m                                                                       [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\SettingApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mget settings returns existing data and put updates it[39m[90m                                                       [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\StayFlowApiTest[39m
+  [32;1m✓[39;22m[90m [39m[90mhealth check returns ok[39m[90m                                                                                     [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90msettings can be retrieved and updated[39m[90m                                                                       [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mroom lifecycle and housekeeping[39m[90m                                                                             [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mmonthly tenant checkin creates monthly bill[39m[90m                                                                 [39m [90m0.02s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mdaily tenant checkin calculates daily rent[39m[90m                                                                  [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mexpense crud[39m[90m                                                                                                [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mcomplaint crud[39m[90m                                                                                              [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\SuperAdminApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mowner cannot access super admin metrics[39m
+  [31;1m⨯[39;22m[90m [39m[90msuper admin can access metrics[39m
+  [31;1m⨯[39;22m[90m [39m[90msuper admin can get users[39m
+  [31;1m⨯[39;22m[90m [39m[90msuper admin can update user status[39m
+  [31;1m⨯[39;22m[90m [39m[90msuper admin can update user plan[39m
+  [31;1m⨯[39;22m[90m [39m[90msuper admin can destroy user[39m
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\TenantModelTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mtenant can be created found and deleted[39m[90m                                                                     [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\TenantMoveOutApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mmove out drops unpaid bills frees room and deletes tenant[39m[90m                                                   [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mdestroy deletes tenant without side effects[39m[90m                                                                 [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\TenantStoreApiTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mcreating tenant flips room and creates first bill[39m[90m                                                           [39m [90m0.01s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\BillAndSettingModelTest[22m [90m>[39m bill can be created found and deleted              [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_bills (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_bills" ("id", "tenantId", "tenantName", "roomId", "roomNumber", "period", "dueDate", "rentAmount", "electricityCharge", "waterCharge", "additionalFee", "discount", "lateFee", "totalAmount", "paidAmount", "status") values (smoke-bill-1789296645, smoke-tenant-x, Smoke Tester, smoke-room-x, Z1, Juli 2026, 2026-07-05, 500000, 0, 0, 0, 0, 0, 500000, 0, Belum Bayar))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_bills")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\BillAndSettingModelTest[22m [90m>[39m setting default due date day reads the existing s… [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_settings (Connection: sqlite, Database: :memory:, SQL: select * from "kostos_settings" limit 1)[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m420[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_settings")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\BillApiTest[22m [90m>[39m bill store flips tenant and room then payment reaches lunas    [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_rooms (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_rooms" ("id", "number", "status", "type", "price", "floor", "size", "facilities") values (smoke-room-1789296645, Z1789296645, Kosong, Standard, 500000, 9, 3x3 m, []))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_rooms")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ComplaintApiTest[22m [90m>[39m complaint crud and patch does not auto create expense                       
+[39;1m  Expected response status code [201] but received 401.
+Failed asserting that 401 is identical to 201.[39;22m
+
+  at [32mtests\Feature\ComplaintApiTest.php[39m:[32m27[39m
+     23▕             'status' => 'Baru',
+     24▕             'priority' => 'Rendah',
+     25▕             'date' => '2026-07-08',
+     26▕             'description' => 'smoke',
+  ➜  27▕         ])->assertCreated();
+     28▕ 
+     29▕         $expenseCountBefore = Expense::count();
+     30▕ 
+     31▕         $this->patchJson("/api/complaints/{$id}", [
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ComplaintModelTest[22m [90m>[39m complaint can be created found and deleted              [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_complaints (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_complaints" ("id", "tenantId", "tenantName", "roomId", "roomNumber", "title", "category", "status", "priority", "date", "description") values (smoke-comp-1789296645, smoke-tenant-x, Smoke Tester, smoke-room-x, Z1, smoke, Lainnya, Baru, Rendah, 2026-07-08, smoke))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_complaints")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ExpenseApiTest[22m [90m>[39m expense crud endpoints                                                        
+[39;1m  Expected response status code [201] but received 401.
+Failed asserting that 401 is identical to 201.[39;22m
+
+  at [32mtests\Feature\ExpenseApiTest.php[39m:[32m20[39m
+     16▕             'category' => 'Lainnya',
+     17▕             'description' => 'smoke',
+     18▕             'date' => '2026-07-08',
+     19▕             'amount' => 1000,
+  ➜  20▕         ])->assertCreated();
+     21▕ 
+     22▕         $list = $this->getJson('/api/expenses')->assertOk()->json();
+     23▕         $this->assertTrue(collect($list)->contains(fn ($e) => $e['id'] === $id));
+     24▕
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ExpenseModelTest[22m [90m>[39m expense can be created found and deleted                  [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_expenses (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_expenses" ("id", "category", "description", "date", "amount") values (smoke-exp-1789296645, Lainnya, smoke, 2026-07-08, 1000))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_expenses")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\RestoreApiTest[22m [90m>[39m restore replaces all data and is restored back afterward    [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_settings (Connection: sqlite, Database: :memory:, SQL: select * from "kostos_settings" where "kostos_settings"."id" = 1 limit 1)[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m420[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_settings")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\RestoreApiTest[22m [90m>[39m restore requires kost settings                                                
+[39;1m  Expected response status code [400] but received 401.
+Failed asserting that 401 is identical to 400.[39;22m
+
+  at [32mtests\Feature\RestoreApiTest.php[39m:[32m72[39m
+     68▕ 
+     69▕     public function test_restore_requires_kost_settings(): void
+     70▕     {
+     71▕         $this->postJson('/api/restore', ['rooms' => []])
+  ➜  72▕             ->assertStatus(400)
+     73▕             ->assertJson(['error' => 'kostSettings wajib ada']);
+     74▕     }
+     75▕ 
+     76▕     public function test_restore_rejects_explicit_null_kost_settings(): void
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\RestoreApiTest[22m [90m>[39m restore rejects explicit null kost settings                                   
+[39;1m  Expected response status code [400] but received 401.
+Failed asserting that 401 is identical to 400.[39;22m
+
+  at [32mtests\Feature\RestoreApiTest.php[39m:[32m79[39m
+     75▕ 
+     76▕     public function test_restore_rejects_explicit_null_kost_settings(): void
+     77▕     {
+     78▕         $this->postJson('/api/restore', ['kostSettings' => null, 'rooms' => []])
+  ➜  79▕             ->assertStatus(400)
+     80▕             ->assertJson(['error' => 'kostSettings wajib ada']);
+     81▕     }
+     82▕ }
+     83▕
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\RoomApiTest[22m [90m>[39m room crud endpoints                                                              
+[39;1m  Expected response status code [201] but received 401.
+Failed asserting that 401 is identical to 201.[39;22m
+
+  at [32mtests\Feature\RoomApiTest.php[39m:[32m23[39m
+     19▕             'price' => 500000,
+     20▕             'floor' => 9,
+     21▕             'size' => '3x3 m',
+     22▕             'facilities' => ['WiFi'],
+  ➜  23▕         ])->assertCreated();
+     24▕ 
+     25▕         $list = $this->getJson('/api/rooms')->assertOk()->json();
+     26▕         $this->assertTrue(collect($list)->contains(
+     27▕             fn ($r) => $r['id'] === $id && $r['facilities'][0] === 'WiFi'
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\RoomModelTest[22m [90m>[39m room can be created found and deleted                        [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_rooms (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_rooms" ("id", "number", "status", "type", "price", "floor", "size", "facilities") values (smoke-room-1789296645, Z99, Kosong, Standard, 500000, 9, 3x3 m, ["WiFi"]))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_rooms")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\SettingApiTest[22m [90m>[39m get settings returns existing data and put updates it       [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_settings (Connection: sqlite, Database: :memory:, SQL: select * from "kostos_settings" where "kostos_settings"."id" = 1 limit 1)[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m420[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_settings")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\StayFlowApiTest[22m [90m>[39m settings can be retrieved and updated                                        
+[39;1m  Expected response status code [200] but received 401.
+Failed asserting that 401 is identical to 200.[39;22m
+
+  at [32mtests\Feature\StayFlowApiTest.php[39m:[32m37[39m
+     33▕      */
+     34▕     public function test_settings_can_be_retrieved_and_updated(): void
+     35▕     {
+     36▕         $response = $this->getJson('/api/settings');
+  ➜  37▕         $response->assertStatus(200);
+     38▕ 
+     39▕         $updateData = [
+     40▕             'kostName' => 'Test StayFlow Residence',
+     41▕             'ownerName' => 'Owner Test',
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\StayFlowApiTest[22m [90m>[39m room lifecycle and housekeeping                                              
+[39;1m  Expected response status code [201] but received 401.
+Failed asserting that 401 is identical to 201.[39;22m
+
+  at [32mtests\Feature\StayFlowApiTest.php[39m:[32m77[39m
+     73▕         ];
+     74▕ 
+     75▕         // Create Room
+     76▕         $postRes = $this->postJson('/api/rooms', $roomData);
+  ➜  77▕         $postRes->assertStatus(201)
+     78▕             ->assertJsonPath('number', 'T101');
+     79▕ 
+     80▕         // Verify Room in List
+     81▕         $getRes = $this->getJson('/api/rooms');
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\StayFlowApiTest[22m [90m>[39m monthly tenant checkin creates monthly bill                                  
+[39;1m  Expected response status code [201] but received 401.
+Failed asserting that 401 is identical to 201.[39;22m
+
+  at [32mtests\Feature\StayFlowApiTest.php[39m:[32m131[39m
+    127▕             'emergencyContact' => ['name' => 'Jane', 'relation' => 'Wife', 'phone' => '08123'],
+    128▕         ];
+    129▕ 
+    130▕         $res = $this->postJson('/api/tenants', $tenantData);
+  ➜ 131▕         $res->assertStatus(201)
+    132▕             ->assertJsonPath('name', 'John Monthly');
+    133▕ 
+    134▕         // Check assigned room status is now 'Terisi'
+    135▕         $roomCheck = Room::find($roomId);
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\StayFlowApiTest[22m [90m>[39m daily tenant checkin calculates daily rent                                   
+[39;1m  Expected response status code [201] but received 401.
+Failed asserting that 401 is identical to 201.[39;22m
+
+  at [32mtests\Feature\StayFlowApiTest.php[39m:[32m192[39m
+    188▕             'status' => 'Belum Bayar',
+    189▕             'emergencyContact' => ['name' => 'Contact', 'relation' => 'Friend', 'phone' => '08222'],
+    190▕         ];
+    191▕ 
+  ➜ 192▕         $this->postJson('/api/tenants', $tenantData)->assertStatus(201);
+    193▕ 
+    194▕         // Bill should be 3 nights * 150,000 = 450,000
+    195▕         $bill = Bill::where('tenantId', $tenantId)->first();
+    196▕         $this->assertNotNull($bill);
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\StayFlowApiTest[22m [90m>[39m expense crud                                                                 
+[39;1m  Expected response status code [201] but received 401.
+Failed asserting that 401 is identical to 201.[39;22m
+
+  at [32mtests\Feature\StayFlowApiTest.php[39m:[32m234[39m
+    230▕             'amount' => 500000,
+    231▕             'notes' => 'Token PLN',
+    232▕         ];
+    233▕ 
+  ➜ 234▕         $this->postJson('/api/expenses', $data)->assertStatus(201);
+    235▕         $this->getJson('/api/expenses')->assertStatus(200);
+    236▕         $this->deleteJson("/api/expenses/{$expenseId}")->assertStatus(200);
+    237▕     }
+    238▕
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\StayFlowApiTest[22m [90m>[39m complaint crud                                                               
+[39;1m  Expected response status code [201] but received 401.
+Failed asserting that 401 is identical to 201.[39;22m
+
+  at [32mtests\Feature\StayFlowApiTest.php[39m:[32m260[39m
+    256▕             'date' => '2026-08-05',
+    257▕             'description' => 'Freon AC sepertinya habis',
+    258▕         ];
+    259▕ 
+  ➜ 260▕         $this->postJson('/api/complaints', $data)->assertStatus(201);
+    261▕ 
+    262▕         $patchRes = $this->patchJson("/api/complaints/{$complaintId}", [
+    263▕             'status' => 'Selesai',
+    264▕             'repairCost' => 150000,
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\SuperAdminApiTest[22m [90m>[39m owner cannot access super admin met… [41;1m UniqueConstraintViolationException [49;22m  
+[39;1m  SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_users" ("name", "phone", "password", "role", "status", "plan", "slug", "updated_at", "created_at") values (Master Admin, 080000000000, $2y$04$ulXONUMmII060k8NBhw6p.CjgCy1KHvVisKuoaUmipdrVmRtM7Saq, super_admin, active, pro, master-admin, 2026-09-13 10:50:45, 2026-09-13 10:50:45))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m584[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\SuperAdminApiTest[22m [90m>[39m super admin can access metrics       [41;1m UniqueConstraintViolationException [49;22m  
+[39;1m  SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_users" ("name", "phone", "password", "role", "status", "plan", "slug", "updated_at", "created_at") values (Master Admin, 080000000000, $2y$04$r6P12htJ9DJ8acfr79ghJOU/ns6LjuvOY7YZgTDp6xSUH39D/Exzu, super_admin, active, pro, master-admin, 2026-09-13 10:50:45, 2026-09-13 10:50:45))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m584[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\SuperAdminApiTest[22m [90m>[39m super admin can get users            [41;1m UniqueConstraintViolationException [49;22m  
+[39;1m  SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_users" ("name", "phone", "password", "role", "status", "plan", "slug", "updated_at", "created_at") values (Master Admin, 080000000000, $2y$04$V45X3MVcW.yOBv4edgGUTOaFzqorYudiAGryZjWrjPkHOy2U12Eh., super_admin, active, pro, master-admin, 2026-09-13 10:50:45, 2026-09-13 10:50:45))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m584[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\SuperAdminApiTest[22m [90m>[39m super admin can update user status   [41;1m UniqueConstraintViolationException [49;22m  
+[39;1m  SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_users" ("name", "phone", "password", "role", "status", "plan", "slug", "updated_at", "created_at") values (Master Admin, 080000000000, $2y$04$utEECbaBFqbTS2gd17tmfeAogikgroTn5dNt3El.dmh4xBG2yAd9y, super_admin, active, pro, master-admin, 2026-09-13 10:50:45, 2026-09-13 10:50:45))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m584[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\SuperAdminApiTest[22m [90m>[39m super admin can update user plan     [41;1m UniqueConstraintViolationException [49;22m  
+[39;1m  SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_users" ("name", "phone", "password", "role", "status", "plan", "slug", "updated_at", "created_at") values (Master Admin, 080000000000, $2y$04$h0a8NfeJqEf7Bpa.QVgwAOkNyaiteJ868dRga6BtkhVJnEP4.5KSq, super_admin, active, pro, master-admin, 2026-09-13 10:50:45, 2026-09-13 10:50:45))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m584[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\SuperAdminApiTest[22m [90m>[39m super admin can destroy user         [41;1m UniqueConstraintViolationException [49;22m  
+[39;1m  SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_users" ("name", "phone", "password", "role", "status", "plan", "slug", "updated_at", "created_at") values (Master Admin, 080000000000, $2y$04$N3X3B62y9IAB9VYNV6KKWu3ytQaK6NM.UYIVx6qD6bMDaImkPkYgO, super_admin, active, pro, master-admin, 2026-09-13 10:50:45, 2026-09-13 10:50:45))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m584[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: kostos_users.slug")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\TenantModelTest[22m [90m>[39m tenant can be created found and deleted                    [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_tenants (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_tenants" ("id", "name", "phone", "email", "emergencyContact", "idNumber", "roomAssigned", "moveInDate", "rentAmount", "deposit", "status") values (smoke-tenant-1789296645, Smoke Tester, 08123, s@t.id, {"name":"X","relation":"Y","phone":"0"}, 1, room-does-not-matter, 2026-07-07, 500000, 0, Belum Bayar))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_tenants")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\TenantMoveOutApiTest[22m [90m>[39m move out drops unpaid bills frees room and deletes t… [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_rooms (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_rooms" ("id", "number", "status", "type", "price", "floor", "size", "facilities", "tenantId") values (smoke-room-1789296645, Z1789296645, Terisi, Standard, 500000, 9, 3x3 m, [], smoke-tenant-1789296645))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_rooms")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\TenantMoveOutApiTest[22m [90m>[39m destroy deletes tenant without side effects           [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_tenants (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_tenants" ("id", "name", "phone", "email", "emergencyContact", "idNumber", "roomAssigned", "moveInDate", "rentAmount", "deposit", "status") values (smoke-tenant-destroy-1789296645, Smoke Tester, 08123, s@t.id, {"name":"X","relation":"Y","phone":"0"}, 1, none, 2026-07-07, 0, 0, Lunas))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_tenants")[39m
+
+  [31m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\TenantStoreApiTest[22m [90m>[39m creating tenant flips room and creates first bill       [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[HY000]: General error: 1 no such table: kostos_rooms (Connection: sqlite, Database: :memory:, SQL: insert into "kostos_rooms" ("id", "number", "status", "type", "price", "floor", "size", "facilities") values (smoke-room-1789296645, Z1789296645, Kosong, Standard, 500000, 9, 3x3 m, []))[39;22m
+
+  at [32mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39m:[32m838[39m
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  [33m1   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m838[39;22m
+
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m578[39;22m
+  [90m    NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 no such table: kostos_rooms")[39m
+
+
+  [90mTests:[39m    [31;1m29 failed[39;22m[90m,[39m[39m [39m[32;1m3 passed[39;22m[90m (16 assertions)[39m
+  [90mDuration:[39m [39m0.89s[39m
+

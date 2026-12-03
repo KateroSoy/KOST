@@ -13,6 +13,7 @@ use App\Http\Controllers\RoomController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\TenantController;
+use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes (no auth required)
@@ -23,6 +24,8 @@ Route::get('/public/owner/{slug}', [PublicController::class, 'show']);
 Route::get('/public/properties', [PublicController::class, 'index'])->middleware('throttle:60,1');
 Route::get('/public/properties/{id}',[PublicController::class, 'property']);
 Route::post('/public/properties/{id}/bookings', [PublicController::class, 'book'])->middleware('throttle:10,1');
+Route::get('/uploads/{user}/{file}', [UploadController::class, 'show'])
+    ->where(['user' => '[0-9]+', 'file' => '[a-z0-9]{24}\.(jpg|png|webp|gif)']);
 
 // Protected routes (require Bearer token via Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
@@ -31,6 +34,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me',               [AuthController::class, 'me']);
     Route::post('/auth/logout',          [AuthController::class, 'logout']);
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
+    Route::post('/auth/tour-complete',   [AuthController::class, 'completeTour']);
+
+    // Image uploads (room photos, website images) — served back by the public GET above.
+    Route::post('/uploads', [UploadController::class, 'store'])->middleware('throttle:60,1');
 
     // Whole dashboard payload in one request (one DB connection) — see BootstrapController.
     Route::get('/bootstrap', [BootstrapController::class, 'index']);

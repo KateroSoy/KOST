@@ -4,6 +4,8 @@ import { motion, useScroll, useSpring, AnimatePresence } from 'motion/react';
 import { Property, Room, WebsiteConfig, Booking } from '../types';
 import { TiltCard3D } from './TiltCard3D';
 import { ElegantSelect } from './ElegantSelect';
+import { RoomPhotoCarousel, WebsiteExtraSections } from './WebsiteExtras';
+import { PublicShareButton } from './ShareLink';
 
 /* =========================================================================
  * SHARED TYPES & PROPS
@@ -126,11 +128,17 @@ export function PropertyPublicWebsite(props: PropertyPublicWebsiteProps) {
   };
 
   // Route to the specific template design
-  if (currentTemplate === 'urban') return <UrbanTemplate {...templateProps} />;
-  if (currentTemplate === 'serene') return <SereneTemplate {...templateProps} />;
-  if (currentTemplate === 'sander') return <SanderTemplate {...templateProps} />;
-  if (currentTemplate === 'hearthly') return <HearthlyTemplate {...templateProps} />;
-  return <AlignTemplate {...templateProps} />;
+  const Template = currentTemplate === 'urban' ? UrbanTemplate
+    : currentTemplate === 'serene' ? SereneTemplate
+    : currentTemplate === 'sander' ? SanderTemplate
+    : currentTemplate === 'hearthly' ? HearthlyTemplate
+    : AlignTemplate;
+  return (
+    <>
+      <Template {...templateProps} />
+      <PublicShareButton name={props.property.name} />
+    </>
+  );
 }
 
 
@@ -138,7 +146,7 @@ export function PropertyPublicWebsite(props: PropertyPublicWebsiteProps) {
  * 1. ALIGN TEMPLATE (Minimalist, Centered, Soft Beige)
  * ========================================================================= */
 function AlignTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashboard, backButtonLabel, state, scaleX }: any) {
-  const heroImage = property.coverImage || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2000';
+  const heroImage = websiteConfig?.heroImage || property.coverImage || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2000';
   
   return (
     <div className="relative min-h-screen bg-[#F7F6F2] text-[#1A2521] font-sans antialiased overflow-x-hidden selection:bg-[#153428] selection:text-[#F7F6F2]">
@@ -294,11 +302,7 @@ function AlignTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashbo
                   <div className="bg-[#FBF9F5] rounded-3xl p-4 border border-zinc-200/80 hover:border-[#153428]/40 hover:shadow-xl transition-all flex flex-col justify-between h-full group">
                     <div>
                       <div className="relative h-64 mb-4 overflow-hidden rounded-2xl shadow-xs">
-                        <img 
-                          src={room.images?.[0] || heroImage} 
-                          alt={room.type} 
-                          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700" 
-                        />
+                        <RoomPhotoCarousel images={room.images} fallback={heroImage} alt={`${room.number} — ${room.type}`} imgClassName="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700" />
                         {room.status === 'Kosong' ? (
                           <div className="absolute top-3 left-3 bg-[#153428]/90 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[10px] font-semibold flex items-center gap-1.5 shadow-xs">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Tersedia
@@ -353,6 +357,9 @@ function AlignTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashbo
               </motion.div>
             ))}
           </div>
+          {state.propRooms.length === 0 && (
+            <p className="text-center text-sm text-[#6D7772] py-12">Belum ada kamar yang tersedia saat ini. Hubungi pengelola untuk info terbaru.</p>
+          )}
         </section>
 
         {/* Amenities Section */}
@@ -387,6 +394,7 @@ function AlignTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashbo
             ))}
           </div>
         </section>
+        <WebsiteExtraSections theme="align" websiteConfig={websiteConfig} />
       </main>
       
       {state.bookingModalRoom && <BookingModal theme="align" property={property} websiteConfig={websiteConfig} state={state} />}
@@ -399,7 +407,7 @@ function AlignTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashbo
  * 2. URBAN TEMPLATE (Bold, Monochrome, Split-screen Hero)
  * ========================================================================= */
 function UrbanTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashboard, backButtonLabel, state, scaleX }: any) {
-  const heroImage = property.coverImage || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=2000';
+  const heroImage = websiteConfig?.heroImage || property.coverImage || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=2000';
   
   return (
     <div className="relative min-h-screen bg-white text-zinc-900 font-sans antialiased overflow-x-hidden">
@@ -518,7 +526,7 @@ function UrbanTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashbo
                   <TiltCard3D maxTilt={5} scale={1.015}>
                     <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden flex flex-col sm:flex-row group cursor-pointer shadow-xs hover:shadow-xl transition-all">
                       <div className="sm:w-1/2 h-64 sm:h-auto relative overflow-hidden">
-                        <img src={room.images?.[0] || heroImage} alt={room.type} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                        <RoomPhotoCarousel images={room.images} fallback={heroImage} alt={room.type} imgClassName="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                         {room.status === 'Kosong' && (
                           <div className="absolute top-4 left-4 bg-white text-black px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-widest shadow-sm">
                             Available
@@ -555,8 +563,12 @@ function UrbanTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashbo
                 </motion.div>
               ))}
             </div>
+            {state.propRooms.length === 0 && (
+              <p className="text-sm text-zinc-500 py-12 font-mono uppercase tracking-widest">No rooms available right now.</p>
+            )}
           </div>
         </section>
+        <WebsiteExtraSections theme="urban" websiteConfig={websiteConfig} />
       </main>
       
       {state.bookingModalRoom && <BookingModal theme="urban" property={property} websiteConfig={websiteConfig} state={state} />}
@@ -569,7 +581,7 @@ function UrbanTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashbo
  * 3. SERENE TEMPLATE (Nature-inspired, Overlapping, Sage Green)
  * ========================================================================= */
 function SereneTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashboard, backButtonLabel, state, scaleX }: any) {
-  const heroImage = property.coverImage || 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=2000';
+  const heroImage = websiteConfig?.heroImage || property.coverImage || 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=2000';
   
   return (
     <div className="relative min-h-screen bg-[#FAF8F5] text-[#315A49] font-sans antialiased overflow-x-hidden">
@@ -700,7 +712,7 @@ function SereneTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashb
                 <div className="w-full lg:w-1/2">
                   <TiltCard3D maxTilt={6} scale={1.02}>
                     <div className="h-[400px] rounded-[2.5rem] overflow-hidden shadow-xl border border-[#315A49]/10">
-                      <img src={room.images?.[0] || heroImage} alt={room.type} className="w-full h-full object-cover hover:scale-108 transition-transform duration-1000" />
+                      <RoomPhotoCarousel images={room.images} fallback={heroImage} alt={room.type} imgClassName="w-full h-full object-cover hover:scale-108 transition-transform duration-1000" />
                     </div>
                   </TiltCard3D>
                 </div>
@@ -732,7 +744,11 @@ function SereneTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashb
               </motion.div>
             ))}
           </div>
+          {state.propRooms.length === 0 && (
+            <p className="text-center text-sm text-[#8B9A89] py-12">Belum ada kamar yang tersedia saat ini.</p>
+          )}
         </section>
+        <WebsiteExtraSections theme="serene" websiteConfig={websiteConfig} />
       </main>
       
       {state.bookingModalRoom && <BookingModal theme="serene" property={property} websiteConfig={websiteConfig} state={state} />}
@@ -744,7 +760,7 @@ function SereneTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashb
 /* =========================================================================
  * SHARED BOOKING MODAL WITH 3D DEPTH
  * ========================================================================= */
-function BookingModal({ theme, property, state }: any) {
+function BookingModal({ theme, property, websiteConfig, state }: any) {
   const isUrban = theme === 'urban';
   const isSerene = theme === 'serene';
 
@@ -784,7 +800,7 @@ function BookingModal({ theme, property, state }: any) {
         {/* Left Info Panel */}
         <div className={styles.leftPanel}>
           <div className="h-32 rounded-xl overflow-hidden mb-4 shadow-xs">
-            <img src={state.bookingModalRoom.images?.[0] || property.coverImage || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2000'} alt="Room" className="w-full h-full object-cover" />
+            <img src={state.bookingModalRoom.images?.[0] || websiteConfig?.heroImage || property.coverImage || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2000'} alt="Room" className="w-full h-full object-cover" />
           </div>
           
           <h4 className={styles.title}>{state.bookingModalRoom.type} Room</h4>
@@ -865,7 +881,7 @@ function BookingModal({ theme, property, state }: any) {
  * 4. SANDER TEMPLATE (Ultra Modern & Luxury Dubai Style)
  * ========================================================================= */
 function SanderTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashboard, backButtonLabel, state, scaleX }: any) {
-  const heroImage = property.coverImage || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2000';
+  const heroImage = websiteConfig?.heroImage || property.coverImage || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2000';
   
   // Split property name into two parts for the massive background text
   const nameParts = property.name ? property.name.split(' ') : ['SANDER', 'HOUSE'];
@@ -1026,7 +1042,7 @@ function SanderTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashb
             <TiltCard3D key={room.id} className="h-full">
               <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-black/5 h-full flex flex-col group cursor-pointer" onClick={() => state.setBookingModalRoom(room)}>
                 <div className="h-64 relative overflow-hidden">
-                  <img src={room.images?.[0] || heroImage} alt={room.type} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <RoomPhotoCarousel images={room.images} fallback={heroImage} alt={room.type} imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                   <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full text-xs font-bold tracking-widest uppercase shadow-sm">
                     {room.type}
                   </div>
@@ -1058,6 +1074,8 @@ function SanderTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashb
           )}
         </div>
       </section>
+
+      <WebsiteExtraSections theme="sander" websiteConfig={websiteConfig} />
 
       {/* Booking Modal */}
       <AnimatePresence>
@@ -1108,7 +1126,7 @@ function SanderTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashb
  * 5. HEARTHLY TEMPLATE (Minimalist Brutalist & High Contrast)
  * ========================================================================= */
 function HearthlyTemplate({ property, websiteConfig, isOwnerPreview, onBackToDashboard, backButtonLabel, state, scaleX }: any) {
-  const heroImage = property.coverImage || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2000';
+  const heroImage = websiteConfig?.heroImage || property.coverImage || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2000';
   const nameText = property.name?.toUpperCase() || 'HEARTHLY';
 
   return (
@@ -1209,7 +1227,7 @@ function HearthlyTemplate({ property, websiteConfig, isOwnerPreview, onBackToDas
           {state.propRooms.map((room: Room, idx: number) => (
             <div key={room.id} className={`flex flex-col ${idx % 2 !== 0 ? 'md:mt-32' : ''}`}>
               <div className="w-full aspect-[4/5] bg-zinc-100 overflow-hidden mb-6 relative group cursor-pointer" onClick={() => state.setBookingModalRoom(room)}>
-                <img src={room.images?.[0] || heroImage} alt={room.type} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100" />
+                <RoomPhotoCarousel images={room.images} fallback={heroImage} alt={room.type} imgClassName="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100" />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
                 <div className="absolute bottom-6 left-6 opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-4 group-hover:translate-y-0 duration-500">
                   <div className="bg-white text-black px-6 py-3 font-bold text-xs uppercase tracking-widest border-2 border-transparent group-hover:border-black">
@@ -1240,6 +1258,8 @@ function HearthlyTemplate({ property, websiteConfig, isOwnerPreview, onBackToDas
           )}
         </div>
       </section>
+
+      <WebsiteExtraSections theme="hearthly" websiteConfig={websiteConfig} />
 
       {/* Footer */}
       <footer className="bg-black text-white py-20 px-6 sm:px-12 mt-32">

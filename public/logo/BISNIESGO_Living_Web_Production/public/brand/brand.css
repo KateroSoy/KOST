@@ -1,0 +1,36 @@
+:root {
+  --bl-forest: #0F4D46;
+  --bl-olive: #6B7F56;
+  --bl-sage: #A7B899;
+  --bl-sand: #DCC9A6;
+  --bl-ivory: #FAF8F1;
+}
+
+.bl-logo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+}
+
+.bl-logo--nav {
+  width: clamp(180px, 18vw, 290px);
+}
+
+.bl-logo--hero {
+  width: clamp(280px, 38vw, 620px);
+}
+
+.bl-logo--footer {
+  width: clamp(210px, 24vw, 360px);
+}
+
+.bl-brand-surface {
+  background: var(--bl-ivory);
+  color: var(--bl-forest);
+}
+
+.bl-brand-surface--dark {
+  background: var(--bl-forest);
+  color: var(--bl-ivory);
+}

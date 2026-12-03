@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // IndexNow key; the matching {key}.txt is shipped at the web root (static/).
+    'indexnow' => [
+        'key' => env('INDEXNOW_KEY', '66d55ad6dd54361b57e7f33bb8c57c62'),
+    ],
+
 ];

@@ -18,6 +18,7 @@ export interface AuthUser {
   plan: UserPlan;
   effectivePlan: UserPlan;
   expiresAt?: string | null;
+  tourCompletedAt?: string | null;
   email?: string;
 }
 
@@ -256,6 +257,20 @@ export interface WebsiteSectionConfig {
   enabled: boolean;
 }
 
+export type CustomSectionLayout = 'image-left' | 'image-right' | 'image-top' | 'text-only';
+
+// Owner-authored content block rendered on the public website after the room list.
+export interface WebsiteCustomSection {
+  id: string;
+  title: string;
+  body: string;
+  image?: string | null;
+  layout: CustomSectionLayout;
+  enabled: boolean;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+}
+
 export interface WebsiteConfig {
   propertyId: string;
   templateId: TemplateId;
@@ -271,6 +286,12 @@ export interface WebsiteConfig {
   whatsappDirect: string;
   sections: WebsiteSectionConfig[];
   isPublished: boolean;
+  heroImage?: string | null;
+  gallery?: string[];
+  customSections?: WebsiteCustomSection[];
+  /** Search-result title/description; empty falls back to ones generated from the property. */
+  seoTitle?: string | null;
+  seoDescription?: string | null;
 }
 
 export type OperationTaskType = 'Maintenance' | 'Cleaning' | 'General';

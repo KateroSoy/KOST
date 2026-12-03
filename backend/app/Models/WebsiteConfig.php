@@ -12,5 +12,7 @@ class WebsiteConfig extends Model {
         'show_faq' => 'boolean',
         'is_published' => 'boolean',
         'sections' => 'array',
+        'gallery' => 'array',
+        'custom_sections' => 'array',
     ];
 }

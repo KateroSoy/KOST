@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BrandLogo } from './BrandLogo';
 import { Buildings, MagnifyingGlass, MapPin, CalendarBlank, Users, CaretDown, Star, Heart, ArrowRight, ArrowUpRight, ShieldCheck, WifiHigh, Armchair, CheckCircle, Globe, House, Compass, Stack } from '@phosphor-icons/react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { PropertyType } from '../types';
@@ -156,13 +157,8 @@ export function LandingPage({
           
           {/* Logo */}
           <div className="flex items-center gap-3">
-            <button type="button" aria-label="BISNIESGO Living — ke atas" className="flex flex-col items-start cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-              <span className="text-xl font-bold tracking-tight text-[#153428] font-editorial leading-tight">
-                BISNIESGO
-              </span>
-              <span className="text-xs font-medium text-[#153428] tracking-widest pl-0.5">
-                Living
-              </span>
+            <button type="button" aria-label="BISNIESGO Living — ke atas" className="flex items-center cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+              <BrandLogo className="h-11 sm:h-12" />
             </button>
           </div>
 
@@ -804,6 +800,13 @@ export function LandingPage({
         </section>
 
       </main>
+
+      <footer className="max-w-[1400px] mx-auto px-6 pt-4 pb-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <BrandLogo className="h-12" />
+        <p className="text-xs text-[#6D7772]">
+          Kelola properti. Terima booking. Tumbuh lebih baik. © {new Date().getFullYear()} BISNIESGO Living
+        </p>
+      </footer>
     </div>
   );
 }

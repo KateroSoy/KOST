@@ -5,6 +5,10 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Room;
 use App\Models\Tenant;
+use App\Models\Booking;
+use App\Models\OperationTask;
+use App\Models\StaffMember;
+use App\Models\WebsiteConfig;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -98,6 +102,39 @@ class SuperAdminApiTest extends TestCase
 
     public function test_super_admin_can_destroy_user()
     {
+        Booking::create([
+            'user_id' => $this->owner->id, 'property_id' => 'delete-property',
+            'custom_id' => 'delete-booking', 'room_type' => 'Standard',
+            'guest_name' => 'Delete Guest', 'guest_phone' => '081111111111',
+            'move_in_date' => now()->toDateString(), 'duration_months' => 1,
+            'guests_count' => 1, 'total_amount' => 1, 'deposit_amount' => 1,
+            'source' => 'QA', 'status' => 'Pending',
+        ]);
+        OperationTask::create([
+            'user_id' => $this->owner->id, 'property_id' => 'delete-property',
+            'custom_id' => 'delete-operation', 'type' => 'Maintenance',
+            'title' => 'Delete task', 'room_number' => '', 'priority' => 'Low',
+            'status' => 'Pending', 'assigned_to' => 'QA',
+        ]);
+        StaffMember::create([
+            'user_id' => $this->owner->id, 'property_id' => 'delete-property',
+            'custom_id' => 'delete-staff', 'name' => 'Delete Staff',
+            'role' => 'QA', 'phone' => '081111111111',
+            'email' => 'delete@example.invalid', 'status' => 'Aktif',
+        ]);
+        WebsiteConfig::create([
+            'user_id' => $this->owner->id,
+            'property_id' => 'delete-property',
+            'template_id' => 'align',
+            'subdomain' => 'delete-owner-test',
+            'headline' => 'Delete me',
+            'subheadline' => 'Delete me',
+            'about_text' => 'Delete me',
+            'accent_color' => '#000000',
+            'whatsapp_direct' => '081111111111',
+            'sections' => [],
+        ]);
+
         $response = $this->actingAs($this->superAdmin, 'sanctum')
             ->deleteJson("/api/admin/users/{$this->owner->id}");
 
@@ -105,6 +142,10 @@ class SuperAdminApiTest extends TestCase
             ->assertJson(['ok' => true]);
 
         $this->assertNull(User::find($this->owner->id));
+        $this->assertSame(0, Booking::where('user_id', $this->owner->id)->count());
+        $this->assertSame(0, OperationTask::where('user_id', $this->owner->id)->count());
+        $this->assertSame(0, StaffMember::where('user_id', $this->owner->id)->count());
+        $this->assertSame(0, WebsiteConfig::where('user_id', $this->owner->id)->count());
     }
 
     public function test_super_admin_setting_plan_clears_expires_at()

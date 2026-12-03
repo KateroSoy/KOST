@@ -3,16 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bill;
+use App\Models\Booking;
 use App\Models\Complaint;
 use App\Models\Expense;
+use App\Models\OperationTask;
 use App\Models\Property;
 use App\Models\Room;
 use App\Models\Setting;
+use App\Models\StaffMember;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\WebsiteConfig;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class SuperAdminController extends Controller
 {
@@ -185,12 +190,17 @@ class SuperAdminController extends Controller
             Bill::where('user_id', $userId)->delete();
             Complaint::where('user_id', $userId)->delete();
             Expense::where('user_id', $userId)->delete();
+            Booking::where('user_id', $userId)->delete();
+            OperationTask::where('user_id', $userId)->delete();
+            StaffMember::where('user_id', $userId)->delete();
+            WebsiteConfig::where('user_id', $userId)->delete();
             Tenant::where('user_id', $userId)->delete();
             Room::where('user_id', $userId)->delete();
             if (Schema::hasTable('kostos_properties')) {
                 Property::where('user_id', $userId)->delete();
             }
             Setting::where('user_id', $userId)->delete();
+            Storage::disk('local')->deleteDirectory('uploads/' . $userId);
 
             $user->tokens()->delete();
             $user->delete();

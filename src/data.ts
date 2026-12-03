@@ -84,6 +84,24 @@ export const INITIAL_SETTINGS: KostSettings = {
   enableMultiKost: true
 };
 
+// Starting point for a brand-new account: no bank accounts, QRIS, or demo copy.
+// Mirrors the defaults AuthController::register stores on the backend.
+export const BLANK_SETTINGS: KostSettings = {
+  kostName: '',
+  address: '',
+  ownerName: '',
+  whatsapp: '',
+  checkInTime: '14:00',
+  checkOutTime: '12:00',
+  bankAccounts: [],
+  defaultDueDateDay: 5,
+  reminderTemplate: 'Halo {nama}, pengingat tagihan sewa Kamar {kamar} periode {bulan}. Total: Rp {jumlah}. Mohon transfer sebelum tanggal {tanggal}. Terima kasih — {nama_kost}.',
+  dailyWelcomeTemplate: 'Selamat Datang di {nama_kost}! Kamar {kamar}. Check-out jam 12:00 WIB.',
+  dailyCheckoutTemplate: 'Halo {nama}, pengingat waktu check-out Kamar {kamar} adalah hari ini pukul 12:00 WIB. Terima kasih telah menginap di {nama_kost}!',
+  autoWhatsAppReminder: false,
+  enableMultiKost: false,
+};
+
 export const INITIAL_ROOMS: Room[] = [
   // Green House Kemang (prop-1)
   {

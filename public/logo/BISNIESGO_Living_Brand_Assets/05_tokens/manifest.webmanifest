@@ -1,0 +1,19 @@
+{
+  "name": "BISNIESGO Living",
+  "short_name": "BISNIESGO Living",
+  "icons": [
+    {
+      "src": "../02_app_icons/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../02_app_icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#0F4D46",
+  "background_color": "#FAF8F1",
+  "display": "standalone"
+}

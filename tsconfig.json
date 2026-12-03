@@ -22,5 +22,6 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "exclude": ["node_modules", "dist", "public", "static", "backend", "temp_laravel_deploy", "landing_page_reference"]
 }

@@ -20,6 +20,7 @@ class User extends Authenticatable
         'status',
         'plan',
         'expires_at',
+        'tour_completed_at',
         'email',
         'password',
     ];
@@ -34,6 +35,7 @@ class User extends Authenticatable
         return [
             'password'   => 'hashed',
             'expires_at' => 'datetime',
+            'tour_completed_at' => 'datetime',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
         ];

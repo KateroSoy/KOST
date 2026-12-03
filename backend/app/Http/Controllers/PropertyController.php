@@ -35,6 +35,8 @@ class PropertyController extends Controller
             $property = Property::create($data);
         }
 
+        SeoController::bust();
+
         return response()->json($property, 201);
     }
 
@@ -53,6 +55,7 @@ class PropertyController extends Controller
 
         $property->fill($request->all());
         $property->save();
+        SeoController::bust();
 
         return response()->json($property);
     }
@@ -65,6 +68,7 @@ class PropertyController extends Controller
         Property::where('id', $id)
             ->where('user_id', $request->user()->id)
             ->delete();
+        SeoController::bust();
 
         return response()->json(['ok' => true]);
     }
